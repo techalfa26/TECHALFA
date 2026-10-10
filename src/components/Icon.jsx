@@ -1,5 +1,6 @@
 const paths = {
   arrow: `<path d="M5 12h14M13 6l6 6-6 6"/>`,
+  expand: `<path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M3 16v3a2 2 0 0 0 2 2h3"/>`,
   chev: `<path d="m9 6 6 6-6 6"/>`,
   check: `<circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/>`,
   calendar: `<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>`,
@@ -17,10 +18,12 @@ const paths = {
   term: `<rect x="3" y="4" width="18" height="16" rx="3"/><path d="m7 10 3 2-3 2M12 15h5"/>`,
   chat: `<path d="M4 5h16v11H9l-5 4z"/>`,
   phone: `<path d="M6 3h4l2 5-2.500 1.500a11 11 0 0 0 5 5L16 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2Z"/>`,
+  pin: `<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>`,
+  play: `<path d="m8 5 12 7-12 7z"/>`,
   cap: `<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c0 1.500 3 3 6 3s6-1.500 6-3v-5"/>`,
   brief: `<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>`,
 };
 
 export default function Icon({ name }) {
-  return <svg className="i" viewBox="0 0 24 24" dangerouslySetInnerHTML={{ __html: paths[name] }} />;
+  return <svg className="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: paths[name] }} />;
 }

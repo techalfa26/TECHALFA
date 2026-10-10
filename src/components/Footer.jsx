@@ -1,16 +1,54 @@
+import { Link } from "react-router-dom";
 import Icon from "./Icon";
+
+const hrEmail = "lekhtembhare258@gmail.com";
+
+const links = [
+  ["/", "Home"],
+  ["/about", "About"],
+  ["/team", "Team"],
+  ["/events", "Events"],
+  ["/gallery", "Gallery"],
+  ["/opportunities", "Opportunities"],
+  ["/contact", "Contact"],
+];
+
 export default function Footer() {
   return (
-      <footer>
-        <div className="wrap">
-          <div className="fg">
-            <div><div className="logo" style={{ color: "#0f172a", marginBottom: 12 }}><i><Icon name="term" /></i>TechAlfa</div>Empowering students through technology and innovation. An autonomous collective bridging academia, hackathons, and high-performance tech industry engineering.<div className="soc">{["code","chat","phone","users"].map((n) => <i key={n}><Icon name={n} /></i>)}</div></div>
-            <div><h5 className="mono">NAVIGATION</h5><ul><li>About Us</li><li>TechAlfa 2.0 Fest</li><li>Events Archive</li><li>Student Grants</li><li>Discord Server</li></ul></div>
-            <div><h5 className="mono">PROGRAMS</h5><ul><li>Campus Chapters</li><li>Internship Cohort</li><li>OpenSource Labs</li><li>Code of Conduct</li><li>Privacy Policy</li></ul></div>
-            <div><h5 className="mono">STAY IN THE LOOP</h5>Subscribe to our weekly curated student tech drops, hackathon releases, and bounty updates.<div className="sub"><input placeholder="student@college.edu" /><button className="btn p sm">Subscribe</button></div></div>
+    <footer className="site-footer">
+      <div className="wrap">
+        <div className="footer-grid">
+          <div className="footer-intro">
+            <Link to="/" className="logo">
+              <img className="logo-mark" src="/favicon.svg" alt="" />
+              <span>TechAlfa<small>COMMUNITY</small></span>
+            </Link>
+            <p>A community for students to learn, build, and grow through technology and innovation.</p>
           </div>
-          <div className="copy"><span>© 2025 TechAlfa Community. Built for builders, engineers, and researchers.</span><span><a href="#privacy">Privacy Policy</a><a href="#terms">Terms of Service</a><a href="#conduct">Code of Conduct</a></span></div>
+          <div>
+            <h2 className="footer-title">Explore</h2>
+            <ul className="footer-links">
+              {links.map(([to, label]) => <li key={to}><Link to={to}>{label}</Link></li>)}
+            </ul>
+          </div>
+          <div>
+            <h2 className="footer-title">Contact</h2>
+            <ul className="footer-links">
+              <li><Link to="/contact">Contact TechAlfa</Link></li>
+              <li><a href={`mailto:${hrEmail}`}>{hrEmail}</a></li>
+            </ul>
+          </div>
+          <div className="footer-action">
+            <h2 className="footer-title">Find your community</h2>
+            <p>Meet fellow builders, discover upcoming events, and explore ways to get involved.</p>
+            <Link className="btn primary" to="/join">Join Community <Icon name="arrow" /></Link>
+          </div>
         </div>
-      </footer>
+        <div className="footer-bottom">
+          <span>© {new Date().getFullYear()} TechAlfa Community</span>
+          <span>TechAlfa Community · Learn, build, and grow together</span>
+        </div>
+      </div>
+    </footer>
   );
 }

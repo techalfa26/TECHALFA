@@ -1,28 +1,44 @@
+import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import { career } from "../data";
-import Reveal from "../components/Reveal";
 
 export default function Opportunities() {
   return (
-    <>
-<main className="wrap">
-        <section className="sec" id="career">
-          <Reveal><div className="sh"><div><span className="tag mono">Career &amp; Leadership</span><h2>Level Up Your Tech Career</h2></div><p>Gain recognized leadership credentials, direct startup employment pathways, and real project experience.</p></div></Reveal>
-          <div className="g3">
-            {career.map(([ic, tag, t, d, meta, cta], i) => (
-              <Reveal delay={i * 120} key={t}><div className="card pc"><div className="ic"><Icon name={ic} /></div><span className="tag mono">{tag}</span><h3>{t}</h3><p>{d}</p>
-                <div className="mono" style={{ display: "flex", justifyContent: "space-between", marginTop: 18, fontSize: 9, color: "#64748b" }}><span>{meta}</span><a style={{ color: "#0b7a9e", fontWeight: 600 }} href="#apply">{cta} →</a></div></div></Reveal>
+    <main>
+      <section className="page-hero">
+        <div className="wrap">
+          <span className="eyebrow">Career &amp; leadership</span>
+          <h1>Level up your tech career.</h1>
+          <p className="lead">Explore leadership, internship, and volunteer opportunities to gain experience and contribute to the community.</p>
+        </div>
+      </section>
+      <section className="wrap section">
+        <div className="feature-grid opportunity-grid">
+          {career.map(([icon, label, title, description, meta, cta]) => (
+            <article className="feature-card opportunity-card" key={title}>
+              <span className="feature-icon"><Icon name={icon} /></span>
+              <span className="tag">{label}</span>
+              <h2>{title}</h2>
+              <p>{description}</p>
+              <div className="opportunity-card-footer">
+                <span>{meta}</span>
+                <Link className="text-link" to="/join">{cta} <Icon name="arrow" /></Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className="section section-tint">
+        <div className="wrap partner-section">
+          <span className="eyebrow">Ecosystem partners &amp; sponsors</span>
+          <h2>Supported by global tech leaders and universities</h2>
+          <div className="partner-list">
+            {["AWS Educate", "GitHub Campus", "Postman", "MongoDB", "Devfolio", "Polygon Labs"].map((partner) => (
+              <span className="partner-chip" key={partner}>{partner}</span>
             ))}
           </div>
-        </section>
-        <section className="sec" style={{ textAlign: "center" }}>
-          <Reveal>
-          <div className="mono" style={{ fontSize: 9, color: "#64748b", letterSpacing: ".12em" }}>ECOSYSTEM PARTNERS &amp; SPONSORS</div>
-          <h3 style={{ margin: "10px 0 20px", fontSize: 16 }}>Supported by Global Tech Leaders &amp; Universities</h3>
-          <div className="card sp">{["AWS Educate", "GitHub Campus", "Postman", "MongoDB", "Devfolio", "Polygon Labs"].map((s) => <span key={s}>◈ {s}</span>)}</div>
-          </Reveal>
-        </section>
-</main>
-    </>
+        </div>
+      </section>
+    </main>
   );
 }

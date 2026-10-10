@@ -1,28 +1,62 @@
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
 import Icon from "./Icon";
-import { NavLink, Link } from "react-router-dom";
 
 const items = [
-  ["/", "Home"], ["/about", "About"], ["/events", "Events"],
-  ["/techalfa-2", "TechAlfa 2.0"], ["/opportunities", "Opportunities"], ["/community", "Community"],
+  ["/", "Home"],
+  ["/about", "About"],
+  ["/team", "Team"],
+  ["/events", "Events"],
+  ["/gallery", "Gallery"],
+  ["/contact", "Contact"],
 ];
 
 export default function Navbar() {
+  const [menuPath, setMenuPath] = useState(null);
+  const location = useLocation();
+  const menuOpen = menuPath === location.pathname;
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setMenuPath(null);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
+
   return (
-    <nav className="nav">
-      <div className="wrap">
-        <Link to="/" className="logo"><i><Icon name="term" /></i><div>TechAlfa<small>COMMUNITY</small></div></Link>
-        <div className="links">
-          {items.map(([to, label]) => (
-            <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => (isActive ? "active" : "")}>
-              {label}{to === "/techalfa-2" && <span className="live">LIVE</span>}
-            </NavLink>
-          ))}
+    <header className="site-header">
+      <nav className="nav wrap" aria-label="Main navigation">
+        <Link to="/" className="logo" aria-label="TechAlfa Community home">
+          <img className="logo-mark" src="/favicon.svg" alt="" />
+          <span>TechAlfa<small>COMMUNITY</small></span>
+        </Link>
+        <button
+          className="menu-toggle"
+          type="button"
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={menuOpen}
+          aria-controls="primary-navigation"
+          onClick={() => setMenuPath(menuOpen ? null : location.pathname)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+        <div className={`nav-content${menuOpen ? " is-open" : ""}`} id="primary-navigation">
+          <div className="links">
+            {items.map(([to, label]) => (
+              <NavLink key={to} to={to} end={to === "/"} onClick={() => setMenuPath(null)}>
+                {label}
+              </NavLink>
+            ))}
+          </div>
+          <Link className="btn primary nav-join" to="/join" onClick={() => setMenuPath(null)}>
+            Join Community <Icon name="arrow" />
+          </Link>
         </div>
-        <div className="row" style={{ margin: 0 }}>
-          <a className="btn sm mono" href="#signin"><Icon name="chat" /> Sign In</a>
-          <Link className="btn p sm" to="/community">Join Community <Icon name="arrow" /></Link>
-        </div>
-      </div>
-    </nav>
+      </nav>
+    </header>
   );
 }
