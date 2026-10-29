@@ -6,7 +6,7 @@ export default function EventCard({ event }) {
     <article className="event-card">
       <Link className="event-card-link" to={`/events/${event.id}`} aria-label={`View details for ${event.title}`}>
         {event.image
-          ? <div className="event-image"><img src={event.image} alt="" loading="lazy" /></div>
+          ? <div className="event-image"><img src={event.image} alt={event.imagePlaceholder ? "Illustrative artwork; official event photography is not available yet" : ""} loading="lazy" />{event.imagePlaceholder && <span className="event-placeholder-label">Illustrative placeholder</span>}</div>
           : <div className="event-image event-image-placeholder" aria-hidden="true"><Icon name="calendar" /></div>}
         <div className="event-card-content">
           <div className="event-labels">
@@ -22,7 +22,7 @@ export default function EventCard({ event }) {
         </div>
         <div className="event-card-footer">
           <span>{event.badge}{event.registration ? ` · ${event.registration}` : ""}</span>
-          <span className="text-link">View details <Icon name="arrow" /></span>
+          <span className="text-link">View Details <Icon name="arrow" /></span>
         </div>
       </Link>
     </article>

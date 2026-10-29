@@ -1,5 +1,8 @@
 import { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
+import Icon from "../components/Icon";
 import EventCard from "../components/EventCard";
+import Reveal from "../components/Reveal";
 import { events } from "../data";
 
 const categories = ["All events", ...new Set(events.map((event) => event.category))];
@@ -29,21 +32,30 @@ export default function Events() {
             </button>
           ))}
         </div>
-        {upcoming.length > 0 && <EventGroup title="Upcoming events" items={upcoming} />}
-        {past.length > 0 && <EventGroup title="Past events" items={past} />}
-        {visibleEvents.length === 0 && <p className="empty-state">There are no events in this category yet.</p>}
+        <EventGroup title="Upcoming Events" items={upcoming} emptyMessage="No upcoming events are scheduled right now. Check back soon for new ways to learn and build together." />
+        <EventGroup title="Past Events" items={past} emptyMessage="There are no past events in this category yet." />
+      </section>
+      <section className="section section-tint">
+        <Reveal className="wrap events-gallery-cta">
+          <div>
+            <span className="eyebrow">Community memories</span>
+            <h2>See the moments behind the milestones.</h2>
+            <p>Explore event photos and shared moments from TechAlfa workshops, hackathons, and community activities.</p>
+          </div>
+          <Link className="btn primary" to="/gallery">Explore Event Gallery <Icon name="arrow" /></Link>
+        </Reveal>
       </section>
     </main>
   );
 }
 
-function EventGroup({ title, items }) {
+function EventGroup({ title, items, emptyMessage }) {
   return (
     <section className="event-group" aria-label={title}>
       <div className="section-heading compact-heading"><h2>{title}</h2></div>
-      <div className="event-grid">
-        {items.map((event) => <EventCard key={event.id} event={event} />)}
-      </div>
+      {items.length > 0
+        ? <div className="event-grid">{items.map((event) => <EventCard key={event.id} event={event} />)}</div>
+        : <p className="home-empty-message">{emptyMessage}</p>}
     </section>
   );
 }

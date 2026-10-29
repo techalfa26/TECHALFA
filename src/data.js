@@ -61,18 +61,67 @@ export const events = [
     mode: "Hybrid",
     date: "2025 (exact date not provided)",
     status: "past",
-    image: null,
+    image: "/images/event-gallery-placeholder.svg",
+    imagePlaceholder: true,
     description: "India's largest collegiate developer gathering uniting 3,000+ engineers, 80+ universities, venture builders, and global technology leaders.",
     details: {
       venue: "Bangalore Tech Arena & Metaverse",
       highlights: ["₹5,00,000+ prize pool", "48-hour hackathon", "Industry keynotes", "3,000+ in-person attendees"],
       description: "TechAlfa's annual flagship fest brings together student developers, venture builders, and technology leaders. The existing event information lists a ₹5,00,000+ prize pool, a 48-hour hackathon, industry keynotes, and 3,000+ in-person attendees. The exact date, schedule, speaker list, event photographs, and recordings are not available in the current project.",
+      photos: [{ src: "/images/event-gallery-placeholder.svg", alt: "Illustrative event artwork; TechAlfa 2.0 event photographs are not available yet", placeholder: true }],
     },
   },
 ];
 
-export const career = [
-  ["cap", "Annual Leadership", "Campus Ambassador 2025-26", "Establish and lead an official TechAlfa Developer Chapter at your college. Organize on-campus meetups and access mentorship.", "Campus chapter opportunity", "Apply as Chapter Lead"],
-  ["brief", "Curated Placements", "Summer Tech Internship Cohort", "Explore referrals for frontend, backend, smart contract, and machine learning engineering roles with technology startups.", "Internship opportunities", "Submit Portfolio"],
-  ["users", "Community Ops", "Core Team & Volunteer Call", "Join the TechAlfa team supporting events, open-source documentation, technical workshops, communications, and live event production.", "Multiple domains", "Join Core Team"],
+export const homeActivities = [
+  ["book", "Technical Learning", "Strengthen technical knowledge through guided learning, workshops, and practical exploration."],
+  ["lightbulb", "Projects & Innovation", "Build useful projects, experiment with ideas, and work through real-world problems."],
+  ["calendar", "Events & Hackathons", "Take part in technical events, collaborative challenges, and hackathons."],
+  ["users", "Community & Networking", "Connect with students, developers, mentors, colleges, and technology professionals."],
+  ["brief", "Career Development", "Grow your skills, build a portfolio, and prepare for professional opportunities."],
+  ["code", "Open Source & Collaboration", "Share knowledge and contribute together to meaningful projects."],
+];
+
+export const sampleReviews = [
+  {
+    name: "Sample Student 01",
+    college: "College placeholder",
+    initials: "S1",
+    review: "Sample testimonial copy — replace this with a review shared by a student and approved for publication.",
+  },
+  {
+    name: "Sample Student 02",
+    college: "College placeholder",
+    initials: "S2",
+    review: "Placeholder experience — add a genuine, permission-approved community story here.",
+  },
+  {
+    name: "Sample Student 03",
+    college: "College placeholder",
+    initials: "S3",
+    review: "Sample review text — no real student endorsement is represented by this placeholder.",
+  },
+];
+
+export const communityLeaders = [
+  {
+    position: "President",
+    name: "President placeholder",
+    initials: "P",
+    bio: "Placeholder biography. Add a verified leader profile and approved introduction when available.",
+  },
+  {
+    position: "Vice President",
+    name: "Vice President placeholder",
+    initials: "VP",
+    bio: "Placeholder biography. Add a verified leader profile and approved introduction when available.",
+  },
+];
+
+export const communityPartners = [
+  { name: "Partner placeholder 01", category: "Organization placeholder", mark: "01" },
+  { name: "Partner placeholder 02", category: "Organization placeholder", mark: "02" },
+  { name: "Partner placeholder 03", category: "Organization placeholder", mark: "03" },
+  { name: "Partner placeholder 04", category: "Organization placeholder", mark: "04" },
+  { name: "Partner placeholder 05", category: "Organization placeholder", mark: "05" },
 ];

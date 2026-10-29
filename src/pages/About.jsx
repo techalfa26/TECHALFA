@@ -1,52 +1,79 @@
-import Icon from "../components/Icon";
 import { Link } from "react-router-dom";
-import { pillars } from "../data";
+import Icon from "../components/Icon";
+import Reveal from "../components/Reveal";
+
+const focusAreas = [
+  ["cpu", "Technical Learning", "Build strong technical foundations through continuous learning and practical exploration."],
+  ["lightbulb", "Innovation & Projects", "Turn ideas into practical solutions through experimentation and collaborative building."],
+  ["users", "Community Collaboration", "Connect learners, developers, educational institutions, and technology professionals."],
+  ["calendar", "Events & Hackathons", "Create opportunities for participation, teamwork, and hands-on problem-solving."],
+  ["brief", "Career & Skill Development", "Support portfolio building, practical experience, and continued professional growth."],
+];
 
 export default function About() {
   return (
     <main>
-      <section className="page-hero">
-        <div className="wrap">
-          <span className="eyebrow">About TechAlfa</span>
-          <h1>A community where student ideas find momentum.</h1>
-          <p className="lead">TechAlfa connects students who want to learn by doing, share what they know, and build meaningful technology together.</p>
+      <section className="about-hero">
+        <div className="wrap about-hero-grid">
+          <div className="about-hero-copy">
+            <span className="eyebrow">About TechAlfa</span>
+            <h1>Where curiosity becomes collaboration.</h1>
+            <p className="lead">TechAlfa brings students, educational institutions, and industry closer through technology, practical learning, and a community built to help people grow.</p>
+            <Link className="btn primary" to="/join">Join Community <Icon name="arrow" /></Link>
+          </div>
+          <Reveal className="about-hero-visual">
+            <img src="/images/event1.jpg" alt="A TechAlfa community technology event" fetchPriority="high" />
+            <span className="about-hero-image-caption"><Icon name="users" /> Building ideas together</span>
+          </Reveal>
         </div>
       </section>
-      <section className="wrap section">
-        <div className="mission-grid">
-          <article className="mission-card">
-            <span className="eyebrow">Our mission</span>
-            <h2>Make technology learning collaborative and hands-on.</h2>
-            <p>We create space for students to experiment with new ideas, work across disciplines, and learn through projects, events, and community.</p>
-          </article>
-          <article className="mission-card mission-card-highlight">
-            <span className="eyebrow">Our vision</span>
-            <h2>More students shaping the future of technology.</h2>
-            <p>We want a welcoming community where curiosity is encouraged and learners can find the people, practice, and opportunities to grow.</p>
-          </article>
-        </div>
+
+      <section className="wrap section about-values" aria-label="TechAlfa vision and mission">
+        <Reveal as="article" className="about-value-card">
+          <span className="feature-icon"><Icon name="eye" /></span>
+          <span className="eyebrow">Our Vision</span>
+          <h2>Make connection a catalyst for impact.</h2>
+          <p>To build an inclusive technology ecosystem where students, educational institutions, and industry connect to learn, innovate, and create meaningful impact.</p>
+        </Reveal>
+        <Reveal as="article" className="about-value-card about-value-highlight" delay={90}>
+          <span className="feature-icon"><Icon name="rocket" /></span>
+          <span className="eyebrow">Our Mission</span>
+          <h2>Make growth practical, shared, and open to all.</h2>
+          <p>To empower aspiring technologists through collaborative learning, practical projects, technical events, knowledge sharing, and opportunities that support continuous growth.</p>
+        </Reveal>
       </section>
+
       <section className="section section-tint">
         <div className="wrap">
           <div className="section-heading">
-            <div><span className="eyebrow">How we bring it to life</span><h2>Learn, build, and grow</h2></div>
-            <p className="section-intro">Explore the activities and opportunities that bring students together across the TechAlfa community.</p>
+            <div><span className="eyebrow">Our direction</span><h2>What We Focus On</h2></div>
+            <p className="section-intro">We create opportunities for people to learn together, put ideas into practice, and move forward with confidence.</p>
           </div>
-          <div className="feature-grid">
-            {pillars.map(([icon, label, title, description]) => (
-              <article className="feature-card pillar-card" key={title}>
+          <div className="about-focus-grid">
+            {focusAreas.map(([icon, title, description], index) => (
+              <Reveal as="article" className="feature-card about-focus-card" delay={index * 55} key={title}>
                 <span className="feature-icon"><Icon name={icon} /></span>
-                <span className="eyebrow">{label}</span>
                 <h3>{title}</h3>
                 <p>{description}</p>
-              </article>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
-      <section className="wrap section about-cta">
-        <div><span className="eyebrow">Find your place</span><h2>There’s more than one way to get involved.</h2></div>
-        <Link className="btn primary" to="/join">Join the community <Icon name="arrow" /></Link>
+
+      <section className="wrap section">
+        <Reveal as="div" className="about-find-card">
+          <div className="about-find-image">
+            <img src="/images/event3.jpg" alt="Technology and collaboration at a TechAlfa learning event" loading="lazy" />
+            <span>From shared learning to real projects</span>
+          </div>
+          <div className="about-find-copy">
+            <span className="eyebrow">Find Your Place</span>
+            <h2>Find Your Place at TechAlfa</h2>
+            <p>Every great journey starts with a place to belong. Whether you’re a student exploring technology, a developer building projects, or an organization looking to collaborate, TechAlfa gives you opportunities to learn, contribute, and grow alongside a community of passionate people.</p>
+            <Link className="btn primary" to="/join">Join Community <Icon name="arrow" /></Link>
+          </div>
+        </Reveal>
       </section>
     </main>
   );

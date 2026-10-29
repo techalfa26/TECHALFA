@@ -1,74 +1,114 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import { events } from "../data";
 
-const galleryItems = events.flatMap((event) =>
-  (event.details?.photos ?? []).map((photo) => ({
+const galleryEvents = events.map((event) => ({
+  ...event,
+  photos: event.details?.photos ?? (event.image
+    ? [{ src: event.image, alt: `${event.title} event photo` }]
+    : []),
+}));
+const galleryItems = galleryEvents.flatMap((event) =>
+  event.photos.map((photo) => ({
     ...photo,
     eventId: event.id,
     eventTitle: event.title,
+    eventDate: event.date,
     category: event.category,
   })),
 );
-const galleryCategories = ["All", ...new Set(galleryItems.map((item) => item.category))];
 
 export default function Gallery() {
-  const [category, setCategory] = useState("All");
   const [activeIndex, setActiveIndex] = useState(null);
-  const filtered = useMemo(
-    () => galleryItems.filter((item) => category === "All" || item.category === category),
-    [category],
-  );
-  const activeItem = activeIndex === null ? null : filtered[activeIndex];
+  const openerRef = useRef(null);
+  const activeItem = activeIndex === null ? null : galleryItems[activeIndex];
 
   useEffect(() => {
     if (!activeItem) return undefined;
     const onKeyDown = (event) => {
       if (event.key === "Escape") setActiveIndex(null);
-      if (event.key === "ArrowRight") setActiveIndex((index) => (index + 1) % filtered.length);
-      if (event.key === "ArrowLeft") setActiveIndex((index) => (index - 1 + filtered.length) % filtered.length);
+      if (event.key === "ArrowRight") setActiveIndex((index) => (index + 1) % galleryItems.length);
+      if (event.key === "ArrowLeft") setActiveIndex((index) => (index - 1 + galleryItems.length) % galleryItems.length);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeItem, filtered.length]);
+  }, [activeItem]);
+
+  useEffect(() => {
+    if (!activeItem && openerRef.current) {
+      openerRef.current.focus();
+      openerRef.current = null;
+    }
+  }, [activeItem]);
+
+  const previous = () => setActiveIndex((index) => (index - 1 + galleryItems.length) % galleryItems.length);
+  const next = () => setActiveIndex((index) => (index + 1) % galleryItems.length);
 
   return (
     <main>
-      <section className="page-hero">
+      <section className="page-hero gallery-page-hero">
         <div className="wrap page-hero-row">
-          <div><span className="eyebrow">Community moments</span><h1>Ideas, energy, and people.</h1></div>
-          <p className="lead">A look back at workshops and events documented in the TechAlfa project gallery.</p>
+          <div><span className="eyebrow">Community moments</span><h1>Built together, remembered together.</h1></div>
+          <p className="lead">A visual archive of the people, ideas, and shared moments that make every TechAlfa experience meaningful.</p>
         </div>
       </section>
-      <section className="wrap section">
-        <div className="filter-bar" aria-label="Filter gallery by event category">
-          {galleryCategories.map((item) => <button className={`filter-chip${category === item ? " selected" : ""}`} type="button" aria-pressed={category === item} onClick={() => { setCategory(item); setActiveIndex(null); }} key={item}>{item}</button>)}
-        </div>
-        {filtered.length > 0 ? (
-          <div className="gallery-grid">
-            {filtered.map((item, index) => (
-              <button className="gallery-item" type="button" key={item.src} onClick={() => setActiveIndex(index)} aria-label={`Preview photo: ${item.alt}`}>
-                {item.video
-                  ? <video src={item.video} poster={item.poster} preload="metadata" aria-label={item.alt} />
-                  : <img src={item.src} alt={item.alt} loading="lazy" />}
-                <span className="gallery-caption"><span>{item.eventTitle}</span><Icon name={item.video ? "play" : "expand"} /></span>
-              </button>
-            ))}
-          </div>
-        ) : (
-          <div className="empty-state"><h2>No event photos have been published yet.</h2><p>When community event photographs or recordings are added, they’ll appear here.</p></div>
-        )}
+      <section className="wrap section gallery-event-list">
+        {galleryEvents.map((event, eventIndex) => (
+          <section className="gallery-event-section" aria-labelledby={`gallery-${event.id}`} key={event.id}>
+            <div className="gallery-event-heading">
+              <div>
+                <span className="eyebrow">{event.category} · {event.date}</span>
+                <h2 id={`gallery-${event.id}`}>{event.title}</h2>
+              </div>
+              <Link className="text-link" to={`/events/${event.id}`}>Event details <Icon name="arrow" /></Link>
+            </div>
+            {event.photos.length > 0 ? (
+              <div className="gallery-grid">
+                {event.photos.map((item) => {
+                  const index = galleryItems.findIndex((galleryItem) => galleryItem.src === item.src && galleryItem.eventId === event.id);
+                  return (
+                    <button
+                      className="gallery-item"
+                      type="button"
+                      key={item.src}
+                      onClick={(clickEvent) => { openerRef.current = clickEvent.currentTarget; setActiveIndex(index); }}
+                      aria-label={`View image: ${item.alt}`}
+                    >
+                      {item.video
+                        ? <video src={item.video} poster={item.poster} preload="none" aria-label={item.alt} />
+                        : <img src={item.src} alt={item.alt} loading={eventIndex === 0 ? "eager" : "lazy"} decoding="async" />}
+                      {item.placeholder && <span className="gallery-placeholder-label">Illustrative placeholder</span>}
+                      <span className="gallery-caption"><span>{item.alt}</span><Icon name={item.video ? "play" : "expand"} /></span>
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="gallery-empty-event">
+                <Icon name="image" />
+                <div><strong>Event photos have not been added yet.</strong><p>Gallery content for this event will appear here when available.</p></div>
+              </div>
+            )}
+          </section>
+        ))}
+        <Link className="text-link gallery-back-link" to="/events"><Icon name="arrow" /> Back to Events</Link>
       </section>
       {activeItem && (
         <div className="lightbox-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setActiveIndex(null); }}>
-          <section className="lightbox" role="dialog" aria-modal="true" aria-label={activeItem.eventTitle}>
-            <button className="lightbox-close" type="button" aria-label="Close preview" autoFocus onClick={() => setActiveIndex(null)}>×</button>
+          <section className="lightbox" role="dialog" aria-modal="true" aria-label={`${activeItem.eventTitle} image viewer`}>
+            <button className="lightbox-close" type="button" aria-label="Close preview" onClick={() => setActiveIndex(null)}><Icon name="close" /></button>
             {activeItem.video
               ? <video src={activeItem.video} poster={activeItem.poster} controls autoPlay />
               : <img src={activeItem.src} alt={activeItem.alt} />}
+            {galleryItems.length > 1 && (
+              <>
+                <button className="lightbox-step lightbox-previous" type="button" aria-label="Previous image" onClick={previous}><Icon name="arrow" /></button>
+                <button className="lightbox-step lightbox-next" type="button" aria-label="Next image" onClick={next}><Icon name="arrow" /></button>
+              </>
+            )}
             <div className="lightbox-caption">
-              <span><strong>{activeItem.eventTitle}</strong><small>{activeItem.alt}</small></span>
+              <span><strong>{activeItem.eventTitle}</strong><small>{activeItem.eventDate} · {activeItem.alt}</small></span>
               <Link to={`/events/${activeItem.eventId}`} onClick={() => setActiveIndex(null)}>Event details <Icon name="arrow" /></Link>
             </div>
           </section>

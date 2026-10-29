@@ -6,11 +6,15 @@ const hrEmail = "lekhtembhare258@gmail.com";
 const links = [
   ["/", "Home"],
   ["/about", "About"],
-  ["/team", "Team"],
   ["/events", "Events"],
-  ["/gallery", "Gallery"],
+  ["/#community-leadership", "Community Leadership"],
+  ["/contact", "Contact Us"],
+];
+
+const communityLinks = [
+  ["/join", "Join Community"],
+  ["/#student-experiences", "Student Experiences"],
   ["/opportunities", "Opportunities"],
-  ["/contact", "Contact"],
 ];
 
 export default function Footer() {
@@ -26,21 +30,24 @@ export default function Footer() {
             <p>A community for students to learn, build, and grow through technology and innovation.</p>
           </div>
           <div>
-            <h2 className="footer-title">Explore</h2>
+            <h2 className="footer-title">Quick Links</h2>
             <ul className="footer-links">
               {links.map(([to, label]) => <li key={to}><Link to={to}>{label}</Link></li>)}
             </ul>
           </div>
           <div>
-            <h2 className="footer-title">Contact</h2>
+            <h2 className="footer-title">Community</h2>
             <ul className="footer-links">
-              <li><Link to="/contact">Contact TechAlfa</Link></li>
-              <li><a href={`mailto:${hrEmail}`}>{hrEmail}</a></li>
+              {communityLinks.map(([to, label]) => <li key={to}><Link to={to}>{label}</Link></li>)}
             </ul>
           </div>
           <div className="footer-action">
-            <h2 className="footer-title">Find your community</h2>
-            <p>Meet fellow builders, discover upcoming events, and explore ways to get involved.</p>
+            <h2 className="footer-title">Connect with us</h2>
+            <p>Questions about joining or collaborating? Contact the TechAlfa community team.</p>
+            <ul className="footer-links footer-contact-links">
+              <li><Link to="/contact">Contact Us</Link></li>
+              <li><a href={`mailto:${hrEmail}`}>{hrEmail}</a></li>
+            </ul>
             <Link className="btn primary" to="/join">Join Community <Icon name="arrow" /></Link>
           </div>
         </div>

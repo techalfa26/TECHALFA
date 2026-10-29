@@ -1,19 +1,54 @@
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import EventCard from "../components/EventCard";
-import { events, pillars } from "../data";
+import Hologram from "../components/Hologram";
+import Reveal from "../components/Reveal";
+import { communityLeaders, communityPartners, events, homeActivities, sampleReviews } from "../data";
 
 const upcomingEvents = events.filter((event) => event.status === "upcoming");
 const pastEvents = events.filter((event) => event.status === "past");
 
-const activities = [
-  ["cpu", "Technical workshops & bootcamps", "Build practical skills through focused learning sessions and guided technical tracks."],
-  ["code", "Hackathons & coding events", "Take on real-world challenges, experiment with ideas, and learn by making."],
-  ["users", "Peer learning & collaboration", "Share knowledge, work across campuses, and grow alongside other student builders."],
-  ["rocket", "Projects & career preparation", "Gain hands-on experience and explore career, internship, and leadership opportunities."],
-];
+const emptyReview = { name: "", organization: "", review: "", rating: "", image: null };
 
 export default function Home() {
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reviewState, setReviewState] = useState("idle");
+  const [reviewMessage, setReviewMessage] = useState("");
+  const [review, setReview] = useState(emptyReview);
+  const [imageError, setImageError] = useState("");
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (reviewOpen && !dialog.open) dialog.showModal();
+    if (!reviewOpen && dialog.open) dialog.close();
+  }, [reviewOpen]);
+
+  function updateReview(event) {
+    const { name, value, files } = event.target;
+    if (name === "image") {
+      const file = files?.[0] ?? null;
+      if (file && (!file.type.startsWith("image/") || file.size > 2 * 1024 * 1024)) {
+        setImageError("Choose an image file smaller than 2 MB.");
+        event.target.value = "";
+        return;
+      }
+      setImageError("");
+      setReview((current) => ({ ...current, image: file }));
+      return;
+    }
+    setReview((current) => ({ ...current, [name]: value }));
+  }
+
+  function submitReview(event) {
+    event.preventDefault();
+    setReviewState("pending");
+    setReviewMessage("Marked pending in this page session only. No moderation queue or persistence service is connected, so your review has not been saved or published.");
+    setReview(emptyReview);
+  }
+
   return (
     <main>
       <section className="hero">
@@ -26,42 +61,30 @@ export default function Home() {
             <div className="button-row">
               <Link className="btn primary" to="/join">Join Community <Icon name="arrow" /></Link>
               <Link className="btn secondary" to="/events"><Icon name="calendar" /> Explore Events</Link>
+              <Link className="btn secondary" to="/about">About TechAlfa <Icon name="arrow" /></Link>
             </div>
           </div>
           <div className="hero-visual">
-            <img className="hero-image" src="/images/event1.jpg" alt="TechAlfa community members at a hackathon" />
-            <div className="hero-image-note">
-              <span className="image-note-icon"><Icon name="code" /></span>
-              <span><strong>Ideas become projects</strong><small>Learn, collaborate, and build together</small></span>
-            </div>
+            <Hologram />
           </div>
-        </div>
-      </section>
-
-      <section className="wrap stats-section" aria-label="TechAlfa community statistics">
-        <div className="stats">
-          {[["150+", "Community Members"], ["20+", "Partner Colleges"], ["2+", "Hackathons Hosted"], ["5+", "Workshops & Bootcamps"]].map(([value, label]) => (
-            <div key={label}><strong>{value}</strong><span>{label}</span></div>
-          ))}
         </div>
       </section>
 
       <section className="section wrap home-about" id="about-techalfa">
-        <div className="home-about-copy">
+        <Reveal className="home-about-copy">
           <span className="eyebrow">About TechAlfa</span>
-          <h2>Make learning practical. Make building a team effort.</h2>
-          <p>TechAlfa is a student technology community focused on learning by doing. Through technical workshops, bootcamps, hackathons, and collaborative projects, students can strengthen their skills and learn from one another.</p>
-          <p>From exploring new technologies to preparing for opportunities, the community creates room for students to practice, share ideas, and grow together.</p>
-          <Link className="text-link" to="/about">More about TechAlfa <Icon name="arrow" /></Link>
-        </div>
-        <div className="about-highlights">
-          <div><span className="highlight-icon"><Icon name="code" /></span><span><strong>Learn by building</strong><small>Practice skills on projects and challenges.</small></span></div>
-          <div><span className="highlight-icon highlight-cyan"><Icon name="users" /></span><span><strong>Grow through collaboration</strong><small>Learn with peers across the community.</small></span></div>
-          <div><span className="highlight-icon highlight-violet"><Icon name="rocket" /></span><span><strong>Explore new opportunities</strong><small>Take part in events, leadership, and career initiatives.</small></span></div>
-        </div>
+          <h2>Connect curious minds. Turn shared ideas into real-world skills.</h2>
+          <p>TechAlfa is a technology-driven community connecting students, colleges, and industry through learning, collaboration, innovation, and practical opportunities. We create space for students to learn by building, collaborate on meaningful projects, participate in technical events, and develop skills for real-world challenges.</p>
+          <p>Our mission is to build an inclusive ecosystem where knowledge is shared, ideas become projects, and collaboration creates opportunities for everyone.</p>
+          <Link className="btn primary about-button" to="/about">About TechAlfa <Icon name="arrow" /></Link>
+        </Reveal>
+        <Reveal className="about-image-card" delay={100}>
+          <img src="/images/event1.jpg" alt="A technology event from the current TechAlfa event archive" loading="lazy" />
+          <span className="about-image-note"><Icon name="users" /> Learning and building together</span>
+        </Reveal>
       </section>
 
-      <section className="section section-tint">
+      <section className="section section-tint home-events">
         <div className="wrap">
           <div className="section-heading">
             <div><span className="eyebrow">Community calendar</span><h2>Upcoming Events</h2></div>
@@ -77,7 +100,7 @@ export default function Home() {
 
       <section className="section wrap">
         <div className="section-heading">
-          <div><span className="eyebrow">Community Archive</span><h2>Past Events</h2></div>
+          <div><span className="eyebrow">Community archive</span><h2>Past Events</h2></div>
           <Link className="text-link" to="/events">Browse event archive <Icon name="arrow" /></Link>
         </div>
         {pastEvents.length > 0 ? (
@@ -91,58 +114,121 @@ export default function Home() {
         <div className="wrap">
           <div className="section-heading">
             <div><span className="eyebrow">Our community in action</span><h2>What We Do</h2></div>
-            <p className="section-intro">Create, practice, and grow through real community activities.</p>
+            <p className="section-intro">Create, practice, and grow through meaningful community activities.</p>
           </div>
-          <div className="activity-grid">
-            {activities.map(([icon, title, description]) => (
-              <article className="activity-card" key={title}>
+          <div className="activity-grid home-activity-grid">
+            {homeActivities.map(([icon, title, description], index) => (
+              <Reveal as="article" className="activity-card" delay={index * 65} key={title}>
                 <span className="feature-icon"><Icon name={icon} /></span>
                 <h3>{title}</h3>
                 <p>{description}</p>
-              </article>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="section wrap">
-        <div className="section-heading">
-          <div><span className="eyebrow">Your next step</span><h2>Why Join TechAlfa?</h2></div>
-          <Link className="btn primary" to="/join">Join the community <Icon name="arrow" /></Link>
+      <section className="section wrap" id="student-experiences">
+        <div className="section-heading review-heading">
+          <div><span className="eyebrow">Student Experiences</span><h2>Stories from the community</h2><p className="section-intro">The cards below are sample placeholders, not verified or published student testimonials.</p></div>
+          <button className="btn primary" type="button" onClick={() => { setReviewState("idle"); setReviewMessage(""); setReviewOpen(true); }}>Add Your Review <Icon name="arrow" /></button>
         </div>
-        <div className="benefit-grid">
-          {pillars.map(([icon, , title, description]) => (
-            <article className="benefit-card" key={title}>
-              <span className="benefit-icon"><Icon name={icon} /></span>
-              <h3>{title}</h3>
-              <p>{description}</p>
-            </article>
+        <div className="testimonial-grid">
+          {sampleReviews.map((item, index) => (
+            <Reveal as="article" className="testimonial-card sample-review" delay={index * 65} key={item.name}>
+              <span className="sample-label">Placeholder testimonial</span>
+              <span className="quote-mark" aria-hidden="true">“</span>
+              <p>{item.review}</p>
+              <div className="testimonial-person sample-person">
+                <span className="sample-avatar" aria-hidden="true">{item.initials}</span>
+                <span><strong>{item.name}</strong><span>{item.college}</span></span>
+              </div>
+            </Reveal>
           ))}
         </div>
       </section>
 
-      <section className="section section-tint">
-        <div className="wrap leaders-row">
-          <div>
-            <span className="eyebrow">The people who bring us together</span>
-            <h2>Leaders</h2>
-            <p>Meet the people helping shape and support the TechAlfa community.</p>
+      <section className="wrap section join-promo-section">
+        <Reveal as="div" className="join-promo">
+          <div className="join-promo-copy">
+            <span className="eyebrow">Why Join TechAlfa Community?</span>
+            <h2>Build. Learn. Connect. Grow.</h2>
+            <p>Join a community where technology meets collaboration. Explore new ideas, work on meaningful projects, connect with like-minded students and professionals, participate in technical events, and take the next step in your technology journey.</p>
+            <Link className="btn primary" to="/join">Join Community <Icon name="arrow" /></Link>
           </div>
-          <div className="leaders-availability">
-            <p>Verified leader profiles are not available on the current website.</p>
-            <Link className="text-link" to="/team">Meet the Team <Icon name="arrow" /></Link>
+          <div className="join-promo-image">
+            <img src="/images/event3.jpg" alt="Technology learning environment from the current TechAlfa event archive" loading="lazy" />
+          </div>
+        </Reveal>
+      </section>
+
+      <section className="section section-tint" id="community-leadership">
+        <div className="wrap">
+          <div className="section-heading">
+            <div><span className="eyebrow">Community Leadership</span><h2>Our Leaders</h2></div>
+            <p className="section-intro">Names and biographies are placeholders until verified profiles are provided.</p>
+          </div>
+          <div className="leader-grid">
+            {communityLeaders.map((leader, index) => (
+              <Reveal as="article" className="leader-card" delay={index * 80} key={leader.position}>
+                <span className={`leader-avatar leader-avatar-${index + 1}`} aria-hidden="true">{leader.initials}</span>
+                <div><span className="tag">{leader.position}</span><h3>{leader.name}</h3><p>{leader.bio}</p></div>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
-      <section className="wrap section">
-        <div className="cta-panel">
-          <span className="eyebrow">Build with the community</span>
-          <h2>Bring your curiosity. Find your people.</h2>
-          <p>Join student builders learning new skills, sharing ideas, and making projects together.</p>
-          <Link className="btn primary" to="/join">Join Community <Icon name="arrow" /></Link>
+      <section className="section wrap partner-section" id="partners">
+        <div className="section-heading">
+          <div><span className="eyebrow">Our Partners &amp; Collaborators</span><h2>Growing through collaboration</h2></div>
+          <p className="section-intro">These five cards are clearly marked placeholders, not actual TechAlfa partners.</p>
         </div>
+        <div className="partner-grid">
+          {communityPartners.map((partner, index) => (
+            <Reveal as="article" className="partner-card" delay={index * 45} key={partner.mark}>
+              <span className={`partner-mark partner-mark-${index + 1}`} aria-hidden="true">{partner.mark}</span>
+              <strong>{partner.name}</strong>
+              <span>{partner.category}</span>
+            </Reveal>
+          ))}
+        </div>
+        <Link className="btn secondary partner-cta" to="/contact">Become a Partner <Icon name="arrow" /></Link>
       </section>
+
+      {reviewOpen && (
+        <dialog
+          ref={dialogRef}
+          className="review-dialog"
+          aria-labelledby="review-dialog-title"
+          onClose={() => setReviewOpen(false)}
+          onClick={(event) => { if (event.target === dialogRef.current) setReviewOpen(false); }}
+        >
+          <div className="review-dialog-heading">
+            <div><span className="eyebrow">Student Experiences</span><h2 id="review-dialog-title">Share your experience</h2></div>
+            <button type="button" className="review-close" aria-label="Close review form" onClick={() => setReviewOpen(false)}><Icon name="close" /></button>
+          </div>
+          <p className="review-disclosure">This demo form has no connected backend. Submissions are not saved or published.</p>
+          {reviewState === "pending" ? (
+            <div className="review-pending" role="status">
+              <strong>Pending moderation</strong>
+              <p>{reviewMessage}</p>
+              <button className="btn primary" type="button" onClick={() => setReviewOpen(false)}>Done</button>
+            </div>
+          ) : (
+            <form className="review-form" onSubmit={submitReview}>
+              <label className="field">Student name <span aria-hidden="true">*</span><input name="name" value={review.name} onChange={updateReview} required maxLength={100} autoComplete="name" /></label>
+              <label className="field">College or organization <span aria-hidden="true">*</span><input name="organization" value={review.organization} onChange={updateReview} required maxLength={150} autoComplete="organization" /></label>
+              <label className="field">Your review <span aria-hidden="true">*</span><textarea name="review" value={review.review} onChange={updateReview} required minLength={10} maxLength={1000} rows={4} /></label>
+              <label className="field">Rating <span className="optional">(optional)</span><select name="rating" value={review.rating} onChange={updateReview}><option value="">No rating</option><option value="5">5 — Excellent</option><option value="4">4 — Great</option><option value="3">3 — Good</option><option value="2">2 — Fair</option><option value="1">1 — Needs improvement</option></select></label>
+              <label className="field">Profile image <span className="optional">(optional, max 2 MB)</span><input type="file" name="image" accept="image/*" onChange={updateReview} /></label>
+              {imageError && <p className="form-message error" role="alert">{imageError}</p>}
+              <button className="btn primary submit-button" type="submit">Submit for review <Icon name="arrow" /></button>
+              <p className="form-privacy">Your details and image stay in this page session and are not uploaded or stored.</p>
+            </form>
+          )}
+        </dialog>
+      )}
     </main>
   );
 }

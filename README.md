@@ -59,4 +59,4 @@ The Contact page uses the supplied registration enquiry email address, `lekhtemb
 
 ## Content notes
 
-The project currently contains three event images and existing event descriptions, but no verified team roster, social media profile URLs, or event recordings. The Team page and footer do not invent these details; the gallery and event details show only the available project media. No CFS Community source or design reference was included in the repository.
+The project currently contains three event images and existing event descriptions, but no verified team roster, social media profile URLs, or event recordings. The Team page and footer do not invent these details; the gallery and event details show the available project media and clearly labeled placeholder artwork when event photos are unavailable. Public reference pages informed the Team and Gallery layouts only; no third-party assets or branding are included.

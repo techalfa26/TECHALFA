@@ -5,10 +5,11 @@ import Icon from "./Icon";
 const items = [
   ["/", "Home"],
   ["/about", "About"],
-  ["/team", "Team"],
   ["/events", "Events"],
+  ["/team", "Team"],
   ["/gallery", "Gallery"],
-  ["/contact", "Contact"],
+  ["/opportunities", "Opportunities"],
+  ["/contact", "Contact Us"],
 ];
 
 export default function Navbar() {
