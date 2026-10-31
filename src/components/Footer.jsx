@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import Icon from "./Icon";
+import { brandLogo } from "../data";
 
-const hrEmail = "lekhtembhare258@gmail.com";
+const hrEmail = "ukeyanjali32@gmail.com";
 
 const links = [
   ["/", "Home"],
@@ -24,7 +25,7 @@ export default function Footer() {
         <div className="footer-grid">
           <div className="footer-intro">
             <Link to="/" className="logo">
-              <img className="logo-mark" src="/favicon.svg" alt="" />
+              <img className="logo-mark" src={brandLogo} alt="" />
               <span>TechAlfa<small>COMMUNITY</small></span>
             </Link>
             <p>A community for students to learn, build, and grow through technology and innovation.</p>

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import Reveal from "../components/Reveal";
+import { brandLogo, homeAboutImage } from "../data";
 
 const focusAreas = [
   ["cpu", "Technical Learning", "Build strong technical foundations through continuous learning and practical exploration."],
@@ -22,7 +23,7 @@ export default function About() {
             <Link className="btn primary" to="/join">Join Community <Icon name="arrow" /></Link>
           </div>
           <Reveal className="about-hero-visual">
-            <img src="/images/event1.jpg" alt="A TechAlfa community technology event" fetchPriority="high" />
+            <img src={homeAboutImage} alt="TechAlfa community and technology" fetchPriority="high" />
             <span className="about-hero-image-caption"><Icon name="users" /> Building ideas together</span>
           </Reveal>
         </div>
@@ -64,7 +65,7 @@ export default function About() {
       <section className="wrap section">
         <Reveal as="div" className="about-find-card">
           <div className="about-find-image">
-            <img src="/images/event3.jpg" alt="Technology and collaboration at a TechAlfa learning event" loading="lazy" />
+            <img src={brandLogo} alt="TechAlfa Technology & Innovation logo" loading="lazy" />
             <span>From shared learning to real projects</span>
           </div>
           <div className="about-find-copy">

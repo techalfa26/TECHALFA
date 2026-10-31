@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import Icon from "./Icon";
+import { brandLogo } from "../data";
 
 const items = [
   ["/", "Home"],
@@ -14,8 +15,25 @@ const items = [
 
 export default function Navbar() {
   const [menuPath, setMenuPath] = useState(null);
+  const [theme, setTheme] = useState(() => {
+    try {
+      return window.localStorage.getItem("techalfa-theme") === "dark" ? "dark" : "light";
+    } catch {
+      return "light";
+    }
+  });
   const location = useLocation();
   const menuOpen = menuPath === location.pathname;
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    try {
+      window.localStorage.setItem("techalfa-theme", theme);
+    } catch {
+      // The selected theme remains active for this page session.
+    }
+  }, [theme]);
 
   useEffect(() => {
     if (!menuOpen) return undefined;
@@ -30,7 +48,7 @@ export default function Navbar() {
     <header className="site-header">
       <nav className="nav wrap" aria-label="Main navigation">
         <Link to="/" className="logo" aria-label="TechAlfa Community home">
-          <img className="logo-mark" src="/favicon.svg" alt="" />
+          <img className="logo-mark" src={brandLogo} alt="" />
           <span>TechAlfa<small>COMMUNITY</small></span>
         </Link>
         <button
@@ -53,6 +71,9 @@ export default function Navbar() {
               </NavLink>
             ))}
           </div>
+          <button className="theme-toggle" type="button" aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} aria-pressed={theme === "dark"} onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}>
+            <Icon name={theme === "dark" ? "sun" : "moon"} />
+          </button>
           <Link className="btn primary nav-join" to="/join" onClick={() => setMenuPath(null)}>
             Join Community <Icon name="arrow" />
           </Link>

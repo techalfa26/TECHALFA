@@ -11,33 +11,15 @@ npm install
 npm run dev
 ```
 
-The Vite development server proxies `/api` requests to the registration API on port 3001. In a second terminal, start it with:
+The website's Join Community, Contact Us, and Add Review forms submit to FormSubmit's AJAX endpoint for `ukeyanjali32@gmail.com`. FormSubmit requires the recipient to verify the initial activation email before submissions can be delivered. Until that is done, submissions may fail and the site will show the service's response rather than claiming delivery.
 
-```powershell
-npm run api
-```
+Forms validate required fields, disable repeat submission while sending, include a honeypot, and only show success after FormSubmit confirms acceptance. Student reviews are emailed for moderation, displayed as pending, and saved in browser local storage; sample review drafts remain clearly labeled as unapproved and are not represented as genuine published testimonials.
 
-The API can start without email settings, but registration returns an explicit service-unavailable error until email delivery is configured.
+## Email delivery
 
-## Registration email configuration
+FormSubmit handles website forms; no email API key or SMTP credential is included in frontend code. FormSubmit is an external service, and its initial recipient-verification step must be completed manually. The app does not clear a form or display a success state when the service reports an error.
 
-Copy `.env.example` to `.env`. It already sets `HR_EMAIL=lekhtembhare258@gmail.com`; add the SMTP credentials supplied by your email provider. `.env` is ignored by Git.
-
-| Variable | Required | Purpose |
-| --- | --- | --- |
-| `SMTP_HOST` | Yes | SMTP server hostname |
-| `SMTP_PORT` | No | SMTP port; defaults to 587 |
-| `SMTP_SECURE` | No | Set `true` for implicit TLS, `false` for STARTTLS; defaults based on port 465 |
-| `SMTP_USER` | Yes | SMTP authentication user and default sender |
-| `SMTP_PASS` | Yes | SMTP authentication password |
-| `HR_EMAIL` | Yes | Designated recipient for registration details |
-| `MAIL_FROM` | No | Verified sender address; defaults to `SMTP_USER` |
-| `PORT` | No | API listen port; defaults to 3001 |
-| `TRUST_PROXY` | No | Set `true` only when a trusted proxy overwrites `X-Forwarded-For` |
-
-The API validates submitted fields, rejects oversized and malformed requests, escapes email HTML, uses a hidden honeypot and an in-memory per-IP limit (5 submissions per 15 minutes), and sends registration details only to `HR_EMAIL`. Applicant details are not stored or exposed through a public endpoint. A success response is returned only after the SMTP provider accepts the email; configuration and delivery failures produce non-success responses.
-
-For local email testing, use an authorized SMTP test account and a controlled HR recipient. Do not commit `.env` or put SMTP credentials in frontend/Vite variables.
+The repository also retains a standalone Node registration API at `server/index.js` with SMTP configuration in `.env.example`. The current website forms do not call that API. Its existing tests can be run with `npm run test:api`.
 
 ## Build, tests, and deployment
 
@@ -47,16 +29,12 @@ npm run lint
 npm run test:api
 ```
 
-Deploy the Vite `dist` directory as the static frontend and run `server/index.js` as a Node service with the production environment variables above. Configure the hosting platform or a trusted reverse proxy to send same-origin `/api/*` requests to that Node service and all other website routes to the Vite SPA. Use HTTPS, restrict the API to the intended website origin at the proxy/platform layer, and configure trusted proxy headers before setting `TRUST_PROXY=true`. For multiple API instances, replace the in-memory request limiter with a shared rate-limit store.
+Deploy the Vite `dist` directory as the static frontend. FormSubmit handles form email delivery from the browser. The retained optional API can be deployed separately if required; configure its SMTP credentials only in the server environment and never in frontend/Vite variables.
 
-Production email delivery cannot be verified until working SMTP credentials and a verified sender are configured and tested. Registrations are addressed to the HR email above.
+## Supplied assets and content
 
-## Brand assets and introduction
+The real TechAlfa logo, About imagery, event poster, leadership portraits, partner marks, and 12 numbered event-gallery photos are imported from `New folder/`. Image imports are bundled by Vite, and gallery images use lazy loading and async decoding.
 
-The existing `public/favicon.svg` is the available TechAlfa logo mark and is reused in the navigation, Home hero, footer, and short first-visit animation. No separate uploaded wordmark image was present in the project assets. The animation plays once per browser session, can be skipped, and is omitted when reduced motion is preferred.
+`src/data.js` is the shared source for the TECHNOVA '26 event shown on the homepage, Events page, event details page, and gallery. The poster contains a registration QR code. The event date is shown as supplied ("1 October") without adding a year.
 
-The Contact page uses the supplied registration enquiry email address, `lekhtembhare258@gmail.com`. The Home page displays the requested community statistics and distinguishes upcoming events from the existing event archive.
-
-## Content notes
-
-The project currently contains three event images and existing event descriptions, but no verified team roster, social media profile URLs, or event recordings. The Team page and footer do not invent these details; the gallery and event details show the available project media and clearly labeled placeholder artwork when event photos are unavailable. Public reference pages informed the Team and Gallery layouts only; no third-party assets or branding are included.
+The theme toggle stores the selected theme in browser local storage. Pending review submissions are likewise stored locally in the submitting browser and are not a shared moderation database.

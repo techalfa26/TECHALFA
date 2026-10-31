@@ -54,7 +54,7 @@ export default function Gallery() {
         </div>
       </section>
       <section className="wrap section gallery-event-list">
-        {galleryEvents.map((event, eventIndex) => (
+        {galleryEvents.map((event) => (
           <section className="gallery-event-section" aria-labelledby={`gallery-${event.id}`} key={event.id}>
             <div className="gallery-event-heading">
               <div>
@@ -77,7 +77,7 @@ export default function Gallery() {
                     >
                       {item.video
                         ? <video src={item.video} poster={item.poster} preload="none" aria-label={item.alt} />
-                        : <img src={item.src} alt={item.alt} loading={eventIndex === 0 ? "eager" : "lazy"} decoding="async" />}
+                        : <img src={item.src} alt={item.alt} loading={index === 0 ? "eager" : "lazy"} decoding="async" />}
                       {item.placeholder && <span className="gallery-placeholder-label">Illustrative placeholder</span>}
                       <span className="gallery-caption"><span>{item.alt}</span><Icon name={item.video ? "play" : "expand"} /></span>
                     </button>

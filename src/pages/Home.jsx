@@ -2,21 +2,60 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import EventCard from "../components/EventCard";
-import Hologram from "../components/Hologram";
 import Reveal from "../components/Reveal";
-import { communityLeaders, communityPartners, events, homeActivities, sampleReviews } from "../data";
+import { communityLeaders, communityPartners, events, homeAboutImage, homeActivities, brandLogo, whyJoinLogo } from "../data";
+import { submitForm } from "../forms";
 
 const upcomingEvents = events.filter((event) => event.status === "upcoming");
 const pastEvents = events.filter((event) => event.status === "past");
 
-const emptyReview = { name: "", organization: "", review: "", rating: "", image: null };
+const emptyReview = { name: "", organization: "", review: "", rating: "", website: "" };
+
+function getSavedReviews() {
+  let stored;
+  try {
+    stored = JSON.parse(window.localStorage.getItem("techalfa-pending-reviews") || "[]");
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(stored)) return [];
+
+  const reviews = stored
+    .filter((item) => item && typeof item === "object" && item.status !== "sample")
+    .map((item) => {
+      const name = [item.name, item.studentName, item.userName]
+        .find((value) => typeof value === "string" && value.trim())
+        ?.trim() || "Community member";
+      const initials = typeof item.initials === "string" && item.initials
+        ? item.initials
+        : name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
+      return {
+        ...item,
+        name,
+        college: item.college || item.organization || "",
+        review: typeof item.review === "string" ? item.review : "",
+        rating: item.rating ?? "",
+        initials,
+        status: item.status || "pending",
+      };
+    });
+
+  if (reviews.length !== stored.length) {
+    try {
+      window.localStorage.setItem("techalfa-pending-reviews", JSON.stringify(reviews));
+    } catch {
+      return reviews;
+    }
+  }
+  return reviews;
+}
 
 export default function Home() {
   const [reviewOpen, setReviewOpen] = useState(false);
   const [reviewState, setReviewState] = useState("idle");
   const [reviewMessage, setReviewMessage] = useState("");
   const [review, setReview] = useState(emptyReview);
-  const [imageError, setImageError] = useState("");
+  const [submittedReviews, setSubmittedReviews] = useState(getSavedReviews);
   const dialogRef = useRef(null);
 
   useEffect(() => {
@@ -27,26 +66,53 @@ export default function Home() {
   }, [reviewOpen]);
 
   function updateReview(event) {
-    const { name, value, files } = event.target;
-    if (name === "image") {
-      const file = files?.[0] ?? null;
-      if (file && (!file.type.startsWith("image/") || file.size > 2 * 1024 * 1024)) {
-        setImageError("Choose an image file smaller than 2 MB.");
-        event.target.value = "";
-        return;
-      }
-      setImageError("");
-      setReview((current) => ({ ...current, image: file }));
-      return;
-    }
+    const { name, value } = event.target;
     setReview((current) => ({ ...current, [name]: value }));
   }
 
-  function submitReview(event) {
+  async function submitReview(event) {
     event.preventDefault();
-    setReviewState("pending");
-    setReviewMessage("Marked pending in this page session only. No moderation queue or persistence service is connected, so your review has not been saved or published.");
-    setReview(emptyReview);
+    if (reviewState === "sending") return;
+    if (![review.name, review.organization, review.review, review.rating].every((value) => value.trim())) {
+      setReviewState("error");
+      setReviewMessage("Please complete your name, college or organization, rating, and review before submitting.");
+      return;
+    }
+    setReviewState("sending");
+    setReviewMessage("");
+    const pending = {
+      name: review.name.trim(),
+      college: review.organization.trim(),
+      review: review.review.trim(),
+      rating: review.rating,
+      initials: review.name.trim().split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase(),
+      status: "pending",
+    };
+
+    try {
+      await submitForm("Student Review Submission", {
+        Name: pending.name,
+        "College / organization": pending.college,
+        Rating: `${pending.rating} / 5`,
+        Review: pending.review,
+      }, review.website);
+      const nextReviews = [pending, ...submittedReviews];
+      setSubmittedReviews(nextReviews);
+      let persistenceMessage = "";
+      try {
+        window.localStorage.setItem("techalfa-pending-reviews", JSON.stringify(nextReviews));
+      } catch {
+        persistenceMessage = "Your review was emailed for moderation and is visible here for this session, but this browser could not save it for your next visit.";
+      }
+      setReviewState("pending");
+      setReviewMessage(persistenceMessage || "Your review was sent for moderation and is shown as pending. It will not be published as a verified testimonial unless approved.");
+      setReview(emptyReview);
+    } catch (error) {
+      setReviewState("error");
+      setReviewMessage(error instanceof TypeError
+        ? "We couldn’t connect to the email service. Please try again."
+        : error instanceof Error ? error.message : "We couldn’t send your review. Please try again.");
+    }
   }
 
   return (
@@ -54,7 +120,7 @@ export default function Home() {
       <section className="hero">
         <div className="wrap hero-grid">
           <div className="hero-copy">
-            <img className="hero-brand-logo" src="/favicon.svg" alt="TechAlfa" />
+            <img className="hero-brand-logo" src={brandLogo} alt="TechAlfa Technology & Innovation" />
             <span className="eyebrow">A community for student builders</span>
             <h1>Learn together.<br /><span>Build what’s next.</span></h1>
             <p className="lead">TechAlfa brings students together through technical learning, hackathons, peer collaboration, and hands-on projects.</p>
@@ -65,7 +131,7 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-visual">
-            <Hologram />
+            <img className="hero-community-logo" src={brandLogo} alt="TechAlfa Community" />
           </div>
         </div>
       </section>
@@ -79,7 +145,7 @@ export default function Home() {
           <Link className="btn primary about-button" to="/about">About TechAlfa <Icon name="arrow" /></Link>
         </Reveal>
         <Reveal className="about-image-card" delay={100}>
-          <img src="/images/event1.jpg" alt="A technology event from the current TechAlfa event archive" loading="lazy" />
+          <img src={homeAboutImage} alt="TechAlfa community and technology" loading="lazy" />
           <span className="about-image-note"><Icon name="users" /> Learning and building together</span>
         </Reveal>
       </section>
@@ -130,21 +196,22 @@ export default function Home() {
 
       <section className="section wrap" id="student-experiences">
         <div className="section-heading review-heading">
-          <div><span className="eyebrow">Student Experiences</span><h2>Stories from the community</h2><p className="section-intro">The cards below are sample placeholders, not verified or published student testimonials.</p></div>
+          <div><span className="eyebrow">Student Experiences</span><h2>Stories from the community</h2><p className="section-intro">Community reviews shared here are awaiting moderation.</p></div>
           <button className="btn primary" type="button" onClick={() => { setReviewState("idle"); setReviewMessage(""); setReviewOpen(true); }}>Add Your Review <Icon name="arrow" /></button>
         </div>
         <div className="testimonial-grid">
-          {sampleReviews.map((item, index) => (
-            <Reveal as="article" className="testimonial-card sample-review" delay={index * 65} key={item.name}>
-              <span className="sample-label">Placeholder testimonial</span>
+          {submittedReviews.length ? submittedReviews.map((item, index) => (
+            <Reveal as="article" className="testimonial-card review-card" delay={index * 65} key={`${item.name}-${index}`}>
+              <span className="review-status">{item.status === "pending" ? "Pending approval" : item.status}</span>
+              <div className="review-author">
+                <span className="sample-avatar" aria-hidden="true">{item.initials}</span>
+                <span><strong>{item.name}</strong>{item.college && <span>{item.college}</span>}</span>
+              </div>
+              {item.rating && <p className="review-rating">Rating: {item.rating} / 5</p>}
               <span className="quote-mark" aria-hidden="true">“</span>
               <p>{item.review}</p>
-              <div className="testimonial-person sample-person">
-                <span className="sample-avatar" aria-hidden="true">{item.initials}</span>
-                <span><strong>{item.name}</strong><span>{item.college}</span></span>
-              </div>
             </Reveal>
-          ))}
+          )) : <p className="home-empty-message">No reviews have been shared yet. Add your review to get started.</p>}
         </div>
       </section>
 
@@ -157,7 +224,7 @@ export default function Home() {
             <Link className="btn primary" to="/join">Join Community <Icon name="arrow" /></Link>
           </div>
           <div className="join-promo-image">
-            <img src="/images/event3.jpg" alt="Technology learning environment from the current TechAlfa event archive" loading="lazy" />
+            <img src={whyJoinLogo} alt="TechAlfa logo" loading="lazy" />
           </div>
         </Reveal>
       </section>
@@ -166,13 +233,12 @@ export default function Home() {
         <div className="wrap">
           <div className="section-heading">
             <div><span className="eyebrow">Community Leadership</span><h2>Our Leaders</h2></div>
-            <p className="section-intro">Names and biographies are placeholders until verified profiles are provided.</p>
           </div>
           <div className="leader-grid">
             {communityLeaders.map((leader, index) => (
               <Reveal as="article" className="leader-card" delay={index * 80} key={leader.position}>
-                <span className={`leader-avatar leader-avatar-${index + 1}`} aria-hidden="true">{leader.initials}</span>
-                <div><span className="tag">{leader.position}</span><h3>{leader.name}</h3><p>{leader.bio}</p></div>
+                <img className="leader-avatar" src={leader.image} alt={leader.name} loading="lazy" />
+                <div><span className="tag">{leader.position}</span><h3>{leader.name}</h3></div>
               </Reveal>
             ))}
           </div>
@@ -182,14 +248,12 @@ export default function Home() {
       <section className="section wrap partner-section" id="partners">
         <div className="section-heading">
           <div><span className="eyebrow">Our Partners &amp; Collaborators</span><h2>Growing through collaboration</h2></div>
-          <p className="section-intro">These five cards are clearly marked placeholders, not actual TechAlfa partners.</p>
         </div>
         <div className="partner-grid">
           {communityPartners.map((partner, index) => (
-            <Reveal as="article" className="partner-card" delay={index * 45} key={partner.mark}>
-              <span className={`partner-mark partner-mark-${index + 1}`} aria-hidden="true">{partner.mark}</span>
+            <Reveal as="article" className="partner-card" delay={index * 45} key={partner.name}>
+              <img src={partner.image} alt={`${partner.name} logo`} loading="lazy" />
               <strong>{partner.name}</strong>
-              <span>{partner.category}</span>
             </Reveal>
           ))}
         </div>
@@ -208,7 +272,7 @@ export default function Home() {
             <div><span className="eyebrow">Student Experiences</span><h2 id="review-dialog-title">Share your experience</h2></div>
             <button type="button" className="review-close" aria-label="Close review form" onClick={() => setReviewOpen(false)}><Icon name="close" /></button>
           </div>
-          <p className="review-disclosure">This demo form has no connected backend. Submissions are not saved or published.</p>
+          <p className="review-disclosure">Reviews are emailed for moderation and remain pending until approved.</p>
           {reviewState === "pending" ? (
             <div className="review-pending" role="status">
               <strong>Pending moderation</strong>
@@ -220,11 +284,13 @@ export default function Home() {
               <label className="field">Student name <span aria-hidden="true">*</span><input name="name" value={review.name} onChange={updateReview} required maxLength={100} autoComplete="name" /></label>
               <label className="field">College or organization <span aria-hidden="true">*</span><input name="organization" value={review.organization} onChange={updateReview} required maxLength={150} autoComplete="organization" /></label>
               <label className="field">Your review <span aria-hidden="true">*</span><textarea name="review" value={review.review} onChange={updateReview} required minLength={10} maxLength={1000} rows={4} /></label>
-              <label className="field">Rating <span className="optional">(optional)</span><select name="rating" value={review.rating} onChange={updateReview}><option value="">No rating</option><option value="5">5 — Excellent</option><option value="4">4 — Great</option><option value="3">3 — Good</option><option value="2">2 — Fair</option><option value="1">1 — Needs improvement</option></select></label>
-              <label className="field">Profile image <span className="optional">(optional, max 2 MB)</span><input type="file" name="image" accept="image/*" onChange={updateReview} /></label>
-              {imageError && <p className="form-message error" role="alert">{imageError}</p>}
-              <button className="btn primary submit-button" type="submit">Submit for review <Icon name="arrow" /></button>
-              <p className="form-privacy">Your details and image stay in this page session and are not uploaded or stored.</p>
+              <label className="field">Rating <span aria-hidden="true">*</span><select name="rating" value={review.rating} onChange={updateReview} required><option value="">Choose a rating</option><option value="5">5 — Excellent</option><option value="4">4 — Great</option><option value="3">3 — Good</option><option value="2">2 — Fair</option><option value="1">1 — Needs improvement</option></select></label>
+              <label className="honeypot" aria-hidden="true" tabIndex="-1">Leave this field empty<input name="website" value={review.website} onChange={updateReview} autoComplete="off" tabIndex="-1" /></label>
+              {reviewMessage && reviewState === "error" && <p className="form-message error" role="alert">{reviewMessage}</p>}
+              <button className="btn primary submit-button" type="submit" disabled={reviewState === "sending"}>
+                {reviewState === "sending" ? <><span className="spinner" aria-hidden="true" /> Sending review…</> : <>Submit for review <Icon name="arrow" /></>}
+              </button>
+              <p className="form-privacy">Your review is emailed for moderation and stored as pending in this browser.</p>
             </form>
           )}
         </dialog>

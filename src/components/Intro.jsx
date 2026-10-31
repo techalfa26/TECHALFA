@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { brandLogo } from "../data";
 
 const INTRO_DURATION = 2450;
 
@@ -47,7 +48,7 @@ export default function Intro() {
     <div className={`intro-screen${leaving ? " is-leaving" : ""}`} aria-label="TechAlfa Community" role="status">
       <div className="intro-content">
         <span className="intro-logo-halo">
-          <img className="intro-logo" src="/favicon.svg" alt="" />
+          <img className="intro-logo" src={brandLogo} alt="" />
         </span>
         <span className="intro-wordmark">TECHALFA <span>COMMUNITY</span></span>
         <span className="intro-rule" aria-hidden="true" />
