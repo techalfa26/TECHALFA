@@ -12,6 +12,8 @@ const pastEvents = events.filter((event) => event.status === "past");
 const emptyReview = { name: "", organization: "", review: "", rating: "", website: "" };
 
 function getSavedReviews() {
+  if (typeof window === "undefined") return [];
+
   let stored;
   try {
     stored = JSON.parse(window.localStorage.getItem("techalfa-pending-reviews") || "[]");
@@ -120,10 +122,10 @@ export default function Home() {
       <section className="hero">
         <div className="wrap hero-grid">
           <div className="hero-copy">
-            <img className="hero-brand-logo" src={brandLogo} alt="TechAlfa Technology & Innovation" />
+            <img className="hero-brand-logo" src={brandLogo} alt="TechAlfa Technology & Innovation" width="1412" height="1114" fetchPriority="high" />
             <span className="eyebrow">A community for student builders</span>
             <h1>Learn together.<br /><span>Build what’s next.</span></h1>
-            <p className="lead">TechAlfa brings students together through technical learning, hackathons, peer collaboration, and hands-on projects.</p>
+            <p className="lead">TechAlfa brings students together in Nagpur and across India through coding, AI, hackathons, technical learning, peer collaboration, and hands-on projects.</p>
             <div className="button-row">
               <Link className="btn primary" to="/join">Join Community <Icon name="arrow" /></Link>
               <Link className="btn secondary" to="/events"><Icon name="calendar" /> Explore Events</Link>
@@ -131,7 +133,7 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-visual">
-            <img className="hero-community-logo" src={brandLogo} alt="TechAlfa Community" />
+            <img className="hero-community-logo" src={brandLogo} alt="TechAlfa Community" width="1412" height="1114" />
           </div>
         </div>
       </section>

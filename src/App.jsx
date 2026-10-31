@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import "./styles.css";
+import Seo from "./components/Seo";
 import Intro from "./components/Intro";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
@@ -30,9 +31,10 @@ function ScrollTop() {
   return null;
 }
 
-export default function App() {
+export function AppContent() {
   return (
-    <BrowserRouter>
+    <>
+      <Seo />
       <ScrollTop />
       <Intro />
       <Navbar />
@@ -40,6 +42,7 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/events" element={<Events />} />
+        <Route path="/events/techalfa-2" element={<Navigate to="/events/technova-26" replace />} />
         <Route path="/events/:eventId" element={<EventDetails />} />
         <Route path="/techalfa-2" element={<Fest />} />
         <Route path="/opportunities" element={<Opportunities />} />
@@ -51,6 +54,14 @@ export default function App() {
         <Route path="*" element={<main className="wrap page-main"><section className="empty-state"><span className="eyebrow">404</span><h1>We couldn't find that page</h1><p>Try one of the links in the navigation to continue exploring TechAlfa.</p><Link className="btn primary" to="/">Back to home</Link></section></main>} />
       </Routes>
       <Footer />
+    </>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppContent />
     </BrowserRouter>
   );
 }

@@ -16,6 +16,7 @@ const items = [
 export default function Navbar() {
   const [menuPath, setMenuPath] = useState(null);
   const [theme, setTheme] = useState(() => {
+    if (typeof window === "undefined") return "light";
     try {
       return window.localStorage.getItem("techalfa-theme") === "dark" ? "dark" : "light";
     } catch {
@@ -48,7 +49,7 @@ export default function Navbar() {
     <header className="site-header">
       <nav className="nav wrap" aria-label="Main navigation">
         <Link to="/" className="logo" aria-label="TechAlfa Community home">
-          <img className="logo-mark" src={brandLogo} alt="" />
+          <img className="logo-mark" src={brandLogo} alt="" width="1412" height="1114" />
           <span>TechAlfa<small>COMMUNITY</small></span>
         </Link>
         <button

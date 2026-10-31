@@ -31,6 +31,18 @@ npm run test:api
 
 Deploy the Vite `dist` directory as the static frontend. FormSubmit handles form email delivery from the browser. The retained optional API can be deployed separately if required; configure its SMTP credentials only in the server environment and never in frontend/Vite variables.
 
+## Search engine indexing
+
+The production build prerenders each canonical page with route-specific metadata from `src/seo.js`. The sitemap and crawl policy are published from `public/sitemap.xml` and `public/robots.txt`; keep the sitemap URLs and canonical host in sync if routes or the production domain change. The current canonical host is `https://techalfa.vercel.app/`.
+
+To connect Google Search Console:
+
+1. Add the deployed site as a URL-prefix property (`https://techalfa.vercel.app/`) and complete one of Google's offered ownership-verification methods. For a custom domain, use a Domain property and its DNS verification record.
+2. After verification, open **Sitemaps** and submit `https://techalfa.vercel.app/sitemap.xml`.
+3. Use **URL Inspection** to request a live test of the homepage and important pages, and review indexing or crawl issues reported by Search Console.
+
+Verification, sitemap submission, and indexing have not been performed automatically.
+
 ## Supplied assets and content
 
 The real TechAlfa logo, About imagery, event poster, leadership portraits, partner marks, and 12 numbered event-gallery photos are imported from `New folder/`. Image imports are bundled by Vite, and gallery images use lazy loading and async decoding.

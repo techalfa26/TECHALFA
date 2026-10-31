@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 // Optional props: delay (ms), y (px to slide up from, default 24), as (wrapper tag, default "div")
 export default function Reveal({ children, delay = 0, duration = 700, y = 24, className = "", as: Tag = "div" }) {
   const ref = useRef(null);
-  const [shown, setShown] = useState(false);
+  const [shown, setShown] = useState(() => typeof window === "undefined");
 
   useEffect(() => {
     const el = ref.current;

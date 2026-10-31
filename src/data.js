@@ -1,7 +1,5 @@
 import eventPoster from "../New folder/Techalfa 1.0  .jpeg";
 import aboutImage from "../New folder/about image.jpeg";
-import techalfaLogo from "../New folder/Logo.png";
-import techalfaCommunityLogo from "../New folder/Techalfa logo.png";
 import dataCouncilLogo from "../New folder/Data Council.jpeg";
 import pceLogo from "../New folder/PC.jpeg";
 import wideSoftechLogo from "../New folder/Wide Softech.png";
@@ -25,8 +23,8 @@ import gallery10 from "../New folder/10.jpeg";
 import gallery11 from "../New folder/11.jpeg";
 import gallery12 from "../New folder/12.jpeg";
 
-export const brandLogo = techalfaLogo;
-export const whyJoinLogo = techalfaCommunityLogo;
+export const brandLogo = "/techalfa-logo.png";
+export const whyJoinLogo = brandLogo;
 export const homeAboutImage = aboutImage;
 
 export const pillars = [
