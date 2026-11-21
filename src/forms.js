@@ -1,4 +1,4 @@
-const FORM_SUBMIT_URL = "https://formsubmit.co/ajax/ukeyanjali32@gmail.com";
+const FORM_SUBMIT_URL = "https://formsubmit.co/ajax/techalfa2026@gmail.com";
 
 export async function submitForm(formName, fields, honeypot) {
   if (honeypot.trim()) {

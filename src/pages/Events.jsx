@@ -4,14 +4,15 @@ import Icon from "../components/Icon";
 import EventCard from "../components/EventCard";
 import Reveal from "../components/Reveal";
 import { events } from "../data";
-
-const categories = ["All events", ...new Set(events.map((event) => event.category))];
+import usePublicCollection from "../usePublicCollection";
 
 export default function Events() {
+  const { data: publicEvents, error } = usePublicCollection("events", events);
   const [category, setCategory] = useState("All events");
+  const categories = ["All events", ...new Set(publicEvents.map((event) => event.category).filter(Boolean))];
   const visibleEvents = useMemo(
-    () => events.filter((event) => category === "All events" || event.category === category),
-    [category],
+    () => publicEvents.filter((event) => category === "All events" || event.category === category),
+    [category, publicEvents],
   );
   const upcoming = visibleEvents.filter((event) => event.status === "upcoming");
   const past = visibleEvents.filter((event) => event.status === "past");
@@ -32,6 +33,7 @@ export default function Events() {
             </button>
           ))}
         </div>
+        {error && <p className="form-message error" role="status">Live events could not be loaded. Showing the current published event information.</p>}
         <EventGroup title="Upcoming Events" items={upcoming} emptyMessage="No upcoming events are scheduled right now. Check back soon for new ways to learn and build together." />
         <EventGroup title="Past Events" items={past} emptyMessage="There are no past events in this category yet." />
       </section>

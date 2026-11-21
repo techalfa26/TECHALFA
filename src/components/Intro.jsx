@@ -45,12 +45,12 @@ export default function Intro() {
   if (!visible) return null;
 
   return (
-    <div className={`intro-screen${leaving ? " is-leaving" : ""}`} aria-label="TechAlfa Community" role="status">
+    <div className={`intro-screen${leaving ? " is-leaving" : ""}`} aria-label="TechAlfa India" role="status">
       <div className="intro-content">
         <span className="intro-logo-halo">
           <img className="intro-logo" src={brandLogo} alt="" width="1412" height="1114" />
         </span>
-        <span className="intro-wordmark">TECHALFA <span>COMMUNITY</span></span>
+        <span className="intro-wordmark">TECHALFA <span>INDIA</span></span>
         <span className="intro-rule" aria-hidden="true" />
       </div>
       {!leaving && <button className="intro-skip" type="button" onClick={skipIntro}>Skip intro <span aria-hidden="true">→</span></button>}

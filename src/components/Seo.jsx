@@ -29,9 +29,9 @@ export default function Seo() {
     setMetaContent('meta[property="og:title"]', "property", "og:title", page.title);
     setMetaContent('meta[property="og:description"]', "property", "og:description", page.description);
     setMetaContent('meta[property="og:type"]', "property", "og:type", "website");
-    setMetaContent('meta[property="og:site_name"]', "property", "og:site_name", "TechAlfa Community");
+    setMetaContent('meta[property="og:site_name"]', "property", "og:site_name", "TechAlfa India");
     setMetaContent('meta[property="og:image"]', "property", "og:image", SEO_IMAGE_URL);
-    setMetaContent('meta[property="og:image:alt"]', "property", "og:image:alt", "TechAlfa Technology & Innovation logo");
+    setMetaContent('meta[property="og:image:alt"]', "property", "og:image:alt", "TechAlfa India logo");
     setMetaContent('meta[name="twitter:card"]', "name", "twitter:card", "summary_large_image");
     setMetaContent('meta[name="twitter:title"]', "name", "twitter:title", page.title);
     setMetaContent('meta[name="twitter:description"]', "name", "twitter:description", page.description);

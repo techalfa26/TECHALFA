@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 import Icon from "./Icon";
-import { brandLogo } from "../data";
+import { brandLogo, contactEmail, contactPhone } from "../data";
 
-const hrEmail = "ukeyanjali32@gmail.com";
+const hrEmail = contactEmail;
 
 const links = [
   ["/", "Home"],
@@ -26,7 +26,7 @@ export default function Footer() {
           <div className="footer-intro">
             <Link to="/" className="logo">
               <img className="logo-mark" src={brandLogo} alt="" width="1412" height="1114" />
-              <span>TechAlfa<small>COMMUNITY</small></span>
+              <span>TechAlfa<small>INDIA</small></span>
             </Link>
             <p>A community for students to learn, build, and grow through technology and innovation.</p>
           </div>
@@ -44,17 +44,19 @@ export default function Footer() {
           </div>
           <div className="footer-action">
             <h2 className="footer-title">Connect with us</h2>
-            <p>Questions about joining or collaborating? Contact the TechAlfa community team.</p>
+            <p>Questions about joining or collaborating? Contact the TechAlfa India team.</p>
             <ul className="footer-links footer-contact-links">
               <li><Link to="/contact">Contact Us</Link></li>
               <li><a href={`mailto:${hrEmail}`}>{hrEmail}</a></li>
+              <li><a href={`tel:${contactPhone.replace(/\s+/g, "")}`}>{contactPhone}</a></li>
             </ul>
+            <Link className="admin-signin-link" to="/admin/login">Admin Sign In</Link>
             <Link className="btn primary" to="/join">Join Community <Icon name="arrow" /></Link>
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} TechAlfa Community</span>
-          <span>TechAlfa Community · Learn, build, and grow together</span>
+          <span>© {new Date().getFullYear()} TechAlfa India</span>
+          <span>TechAlfa India · Learn, build, and grow together</span>
         </div>
       </div>
     </footer>

@@ -1,6 +1,6 @@
-# TechAlfa Community
+# TechAlfa India
 
-TechAlfa Community is a React 19 and Vite website with responsive Home, About, Events, event details, Team, Gallery, Contact, Opportunities, and community registration pages.
+TechAlfa India is a React 19 and Vite website with responsive Home, About, Events, event details, Team, Gallery, Contact, Opportunities, and community registration pages.
 
 ## Local development
 
@@ -11,7 +11,23 @@ npm install
 npm run dev
 ```
 
-The website's Join Community, Contact Us, and Add Review forms submit to FormSubmit's AJAX endpoint for `ukeyanjali32@gmail.com`. FormSubmit requires the recipient to verify the initial activation email before submissions can be delivered. Until that is done, submissions may fail and the site will show the service's response rather than claiming delivery.
+## Firebase and admin portal
+
+The admin portal uses Firebase Authentication (Email/Password), Firestore, and Firebase Storage. The existing project's Realtime Database is also initialized and exported for shared use; current website data operations use Firestore. Copy `.env.example` to `.env.local` in the repository root, then replace the Firebase placeholders with the existing project's Web App configuration from **Firebase Console → Project settings → Your apps → Web app → SDK setup and configuration**. The app requires `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_DATABASE_URL`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, and `VITE_FIREBASE_APP_ID`.
+
+Vite reads `.env.local` when the dev server starts and embeds `VITE_*` values into the frontend during `npm run build`; changing values requires restarting the dev server or rebuilding and redeploying `dist`. For production, configure the same variables in the deployment provider's environment settings for every environment that runs the build (for Vercel, **Project → Settings → Environment Variables**), then redeploy. `.env.local` is ignored by Git. Firebase web app configuration is client configuration, not an admin credential; never put service-account keys or other private server credentials in `VITE_*` variables or browser code. Enable Email/Password sign-in, create Firestore and Storage, and enable Firebase Authentication email-enumeration protection.
+
+Admin access is granted only by the verified Firebase ID-token custom claim `admin: true`; no admin email or password is embedded in the site. Grant or remove the claim from a trusted environment using the Firebase Admin SDK and a Firebase Auth UID:
+
+```js
+await getAuth().setCustomUserClaims(uid, { admin: true });
+```
+
+After changing claims, the user must sign out and sign in again to refresh their ID token. Deploy both rulesets with the Firebase CLI (`firebase deploy --only firestore:rules,storage`). Firestore and Storage deny protected writes unless the token is verified and carries the admin claim. The Gallery, Team, Events, Opportunities, Testimonials, and Website Content management screens write to Firestore; uploaded images are stored in Storage and their public URLs are referenced by the site.
+
+The repository does not include the existing project's API key or App ID, and no local/deployment environment values are available here. The application reports the exact missing Firebase variables and leaves Firebase services disabled rather than initializing with placeholders. Live authentication, cloud CRUD, and uploads must be verified after setting the existing project's configuration and using an authorized Firebase account.
+
+The website's Join Community, Contact Us, and Add Review forms submit to FormSubmit's AJAX endpoint for `techalfa2026@gmail.com`. FormSubmit requires the recipient to verify the initial activation email before submissions can be delivered. Until that is done, submissions may fail and the site will show the service's response rather than claiming delivery.
 
 Forms validate required fields, disable repeat submission while sending, include a honeypot, and only show success after FormSubmit confirms acceptance. Student reviews are emailed for moderation, displayed as pending, and saved in browser local storage; sample review drafts remain clearly labeled as unapproved and are not represented as genuine published testimonials.
 

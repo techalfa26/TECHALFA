@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Icon from "../components/Icon";
+import { firebaseEnabled, saveDocument } from "../firebase";
 import { submitForm } from "../forms";
 
 const emptyForm = {
@@ -46,8 +47,30 @@ export default function Join() {
         "Areas of interest": form.interests.trim() || "Not provided",
         _replyto: form.email.trim(),
       }, form.website);
+      const payload = {
+        fullName: form.fullName.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        college: form.college.trim(),
+        courseYear: form.courseYear.trim(),
+        interests: form.interests.trim(),
+        submittedAt: new Date().toISOString(),
+        status: "new",
+      };
+      let archiveError = "";
+      if (firebaseEnabled) {
+        try {
+          await saveDocument("communityApplications", payload);
+        } catch (error) {
+          archiveError = error instanceof Error ? error.message : "The application could not be saved to the admin inbox.";
+        }
+      }
       setState("success");
-      setMessage("Your registration was sent successfully. Thank you for joining TechAlfa.");
+      setMessage(archiveError
+        ? `Your registration was emailed, but could not be added to the admin inbox: ${archiveError}`
+        : firebaseEnabled
+          ? "Your registration was sent and added to the TechAlfa inbox. Thank you for joining."
+          : "Your registration was emailed successfully. It could not be saved to the admin inbox because Firebase is not configured.");
       setForm(emptyForm);
     } catch (error) {
       setState("error");

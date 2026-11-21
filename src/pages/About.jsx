@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import Reveal from "../components/Reveal";
 import { brandLogo, homeAboutImage } from "../data";
+import usePublicCollection from "../usePublicCollection";
 
 const focusAreas = [
   ["cpu", "Technical Learning", "Build strong technical foundations through continuous learning and practical exploration."],
@@ -12,6 +13,8 @@ const focusAreas = [
 ];
 
 export default function About() {
+  const { data: contentRecords, error } = usePublicCollection("websiteContent", []);
+  const aboutContent = contentRecords.find((item) => item.id === "about") || {};
   return (
     <main>
       <section className="about-hero">
@@ -19,11 +22,12 @@ export default function About() {
           <div className="about-hero-copy">
             <span className="eyebrow">About TechAlfa</span>
             <h1>Where curiosity becomes collaboration.</h1>
-            <p className="lead">TechAlfa brings students, educational institutions, and industry closer through technology, practical learning, and a community built to help people grow.</p>
+            <p className="lead">{aboutContent.intro || "TechAlfa brings students, educational institutions, and industry closer through technology, practical learning, and a community built to help people grow."}</p>
+            {error && <p className="form-message error" role="status">Updated About content could not be loaded. Showing the existing page content.</p>}
             <Link className="btn primary" to="/join">Join Community <Icon name="arrow" /></Link>
           </div>
           <Reveal className="about-hero-visual">
-            <img src={homeAboutImage} alt="TechAlfa community and technology" fetchPriority="high" />
+            <img src={aboutContent.aboutImage || homeAboutImage} alt="TechAlfa community and technology" fetchPriority="high" />
             <span className="about-hero-image-caption"><Icon name="users" /> Building ideas together</span>
           </Reveal>
         </div>
@@ -33,14 +37,14 @@ export default function About() {
         <Reveal as="article" className="about-value-card">
           <span className="feature-icon"><Icon name="eye" /></span>
           <span className="eyebrow">Our Vision</span>
-          <h2>Make connection a catalyst for impact.</h2>
-          <p>To build an inclusive technology ecosystem where students, educational institutions, and industry connect to learn, innovate, and create meaningful impact.</p>
+          <h2>{aboutContent.visionTitle || "Make connection a catalyst for impact."}</h2>
+          <p>{aboutContent.vision || "To build an inclusive technology ecosystem where students, educational institutions, and industry connect to learn, innovate, and create meaningful impact."}</p>
         </Reveal>
         <Reveal as="article" className="about-value-card about-value-highlight" delay={90}>
           <span className="feature-icon"><Icon name="rocket" /></span>
           <span className="eyebrow">Our Mission</span>
-          <h2>Make growth practical, shared, and open to all.</h2>
-          <p>To empower aspiring technologists through collaborative learning, practical projects, technical events, knowledge sharing, and opportunities that support continuous growth.</p>
+          <h2>{aboutContent.missionTitle || "Make growth practical, shared, and open to all."}</h2>
+          <p>{aboutContent.mission || "To empower aspiring technologists through collaborative learning, practical projects, technical events, knowledge sharing, and opportunities that support continuous growth."}</p>
         </Reveal>
       </section>
 
@@ -65,7 +69,7 @@ export default function About() {
       <section className="wrap section">
         <Reveal as="div" className="about-find-card">
           <div className="about-find-image">
-            <img src={brandLogo} alt="TechAlfa Technology & Innovation logo" loading="lazy" />
+            <img src={brandLogo} alt="TechAlfa India logo" loading="lazy" />
             <span>From shared learning to real projects</span>
           </div>
           <div className="about-find-copy">

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import { events } from "../data";
+import usePublicCollection from "../usePublicCollection";
 
 const galleryEvents = events.map((event) => ({
   ...event,
@@ -9,7 +10,7 @@ const galleryEvents = events.map((event) => ({
     ? [{ src: event.image, alt: `${event.title} event photo` }]
     : []),
 }));
-const galleryItems = galleryEvents.flatMap((event) =>
+const builtInGalleryItems = galleryEvents.flatMap((event) =>
   event.photos.map((photo) => ({
     ...photo,
     eventId: event.id,
@@ -20,6 +21,17 @@ const galleryItems = galleryEvents.flatMap((event) =>
 );
 
 export default function Gallery() {
+  const { data: uploadedImages, error } = usePublicCollection("galleryImages", []);
+  const galleryItems = useMemo(() => [
+    ...builtInGalleryItems,
+    ...uploadedImages.map((item) => ({
+      src: item.url,
+      alt: item.alt || "TechAlfa community photo",
+      eventId: null,
+      eventTitle: "TechAlfa Community Gallery",
+      eventDate: "Community moments",
+    })),
+  ], [uploadedImages]);
   const [activeIndex, setActiveIndex] = useState(null);
   const openerRef = useRef(null);
   const activeItem = activeIndex === null ? null : galleryItems[activeIndex];
@@ -33,7 +45,7 @@ export default function Gallery() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeItem]);
+  }, [activeItem, galleryItems.length]);
 
   useEffect(() => {
     if (!activeItem && openerRef.current) {
@@ -54,6 +66,7 @@ export default function Gallery() {
         </div>
       </section>
       <section className="wrap section gallery-event-list">
+        {error && <p className="form-message error" role="status">New gallery photos could not be loaded. Existing gallery photos are still available.</p>}
         {galleryEvents.map((event) => (
           <section className="gallery-event-section" aria-labelledby={`gallery-${event.id}`} key={event.id}>
             <div className="gallery-event-heading">
@@ -92,6 +105,22 @@ export default function Gallery() {
             )}
           </section>
         ))}
+        {uploadedImages.length > 0 && (
+          <section className="gallery-event-section" aria-labelledby="gallery-community">
+            <div className="gallery-event-heading"><div><span className="eyebrow">Community moments</span><h2 id="gallery-community">More from TechAlfa</h2></div></div>
+            <div className="gallery-grid">
+              {uploadedImages.map((item, index) => {
+                const imageIndex = builtInGalleryItems.length + index;
+                return (
+                  <button className="gallery-item" type="button" key={item.id} onClick={(event) => { openerRef.current = event.currentTarget; setActiveIndex(imageIndex); }} aria-label={`View image: ${item.alt || "TechAlfa community photo"}`}>
+                    <img src={item.url} alt={item.alt || "TechAlfa community photo"} loading="lazy" decoding="async" />
+                    <span className="gallery-caption"><span>{item.alt || "TechAlfa community photo"}</span><Icon name="expand" /></span>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
         <Link className="text-link gallery-back-link" to="/events"><Icon name="arrow" /> Back to Events</Link>
       </section>
       {activeItem && (
@@ -109,7 +138,7 @@ export default function Gallery() {
             )}
             <div className="lightbox-caption">
               <span><strong>{activeItem.eventTitle}</strong><small>{activeItem.eventDate} · {activeItem.alt}</small></span>
-              <Link to={`/events/${activeItem.eventId}`} onClick={() => setActiveIndex(null)}>Event details <Icon name="arrow" /></Link>
+              {activeItem.eventId && <Link to={`/events/${activeItem.eventId}`} onClick={() => setActiveIndex(null)}>Event details <Icon name="arrow" /></Link>}
             </div>
           </section>
         </div>

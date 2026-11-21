@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Icon from "../components/Icon";
+import { firebaseEnabled, saveDocument } from "../firebase";
 import { submitForm } from "../forms";
 
 const emptyForm = { name: "", email: "", subject: "", message: "", website: "" };
@@ -35,8 +36,28 @@ export default function Contact() {
         Message: form.message.trim(),
         _replyto: form.email.trim(),
       }, form.website);
+      const payload = {
+        name: form.name.trim(),
+        email: form.email.trim(),
+        subject: form.subject.trim(),
+        message: form.message.trim(),
+        submittedAt: new Date().toISOString(),
+        status: "unread",
+      };
+      let archiveError = "";
+      if (firebaseEnabled) {
+        try {
+        await saveDocument("contactMessages", payload);
+        } catch (error) {
+          archiveError = error instanceof Error ? error.message : "The message could not be saved to the admin inbox.";
+        }
+      }
       setState("success");
-      setMessage("Your message was sent successfully. Thank you for contacting TechAlfa.");
+      setMessage(archiveError
+        ? `Your message was emailed, but could not be added to the admin inbox: ${archiveError}`
+        : firebaseEnabled
+          ? "Your message was sent and added to the TechAlfa inbox. Thank you for contacting us."
+          : "Your message was emailed successfully. It could not be saved to the admin inbox because Firebase is not configured.");
       setForm(emptyForm);
     } catch (error) {
       setState("error");
@@ -58,7 +79,7 @@ export default function Contact() {
         <article className="contact-card">
           <span className="feature-icon"><Icon name="chat" /></span>
           <h2>Community enquiries</h2>
-          <p>Send your message using the form below, or email us at <a href="mailto:ukeyanjali32@gmail.com">ukeyanjali32@gmail.com</a>.</p>
+          <p>Send your message using the form below, or email us at <a href="mailto:techalfa2026@gmail.com">techalfa2026@gmail.com</a> or call <a href="tel:+918830079798">+91 8830079798</a>.</p>
           <form className="contact-form" onSubmit={submit}>
             <label className="field">Your name <span aria-hidden="true">*</span><input name="name" value={form.name} onChange={updateField} autoComplete="name" required maxLength={100} /></label>
             <label className="field">Email address <span aria-hidden="true">*</span><input name="email" type="email" value={form.email} onChange={updateField} autoComplete="email" required maxLength={254} /></label>

@@ -48,9 +48,9 @@ export default function Navbar() {
   return (
     <header className="site-header">
       <nav className="nav wrap" aria-label="Main navigation">
-        <Link to="/" className="logo" aria-label="TechAlfa Community home">
+        <Link to="/" className="logo" aria-label="TechAlfa India home">
           <img className="logo-mark" src={brandLogo} alt="" width="1412" height="1114" />
-          <span>TechAlfa<small>COMMUNITY</small></span>
+          <span>TechAlfa<small>INDIA</small></span>
         </Link>
         <button
           className="menu-toggle"
@@ -75,6 +75,9 @@ export default function Navbar() {
           <button className="theme-toggle" type="button" aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} aria-pressed={theme === "dark"} onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}>
             <Icon name={theme === "dark" ? "sun" : "moon"} />
           </button>
+          <Link className="btn secondary nav-admin" to="/admin/login" onClick={() => setMenuPath(null)}>
+            Admin Login
+          </Link>
           <Link className="btn primary nav-join" to="/join" onClick={() => setMenuPath(null)}>
             Join Community <Icon name="arrow" />
           </Link>

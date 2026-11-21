@@ -2,12 +2,12 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import EventCard from "../components/EventCard";
+import ParticleMorph from "../components/ParticleMorph";
 import Reveal from "../components/Reveal";
 import { communityLeaders, communityPartners, events, homeAboutImage, homeActivities, brandLogo, whyJoinLogo } from "../data";
 import { submitForm } from "../forms";
-
-const upcomingEvents = events.filter((event) => event.status === "upcoming");
-const pastEvents = events.filter((event) => event.status === "past");
+import usePublicCollection from "../usePublicCollection";
+import { firebaseEnabled, saveDocument } from "../firebase";
 
 const emptyReview = { name: "", organization: "", review: "", rating: "", website: "" };
 
@@ -53,6 +53,12 @@ function getSavedReviews() {
 }
 
 export default function Home() {
+  const { data: publicEvents, error: eventsError } = usePublicCollection("events", events);
+  const { data: contentRecords, error: contentError } = usePublicCollection("websiteContent", []);
+  const { data: approvedReviews, error: reviewsError } = usePublicCollection("studentReviews", []);
+  const homeContent = contentRecords.find((item) => item.id === "home") || {};
+  const upcomingEvents = publicEvents.filter((event) => event.status === "upcoming");
+  const pastEvents = publicEvents.filter((event) => event.status === "past");
   const [reviewOpen, setReviewOpen] = useState(false);
   const [reviewState, setReviewState] = useState("idle");
   const [reviewMessage, setReviewMessage] = useState("");
@@ -98,7 +104,16 @@ export default function Home() {
         Rating: `${pending.rating} / 5`,
         Review: pending.review,
       }, review.website);
-      const nextReviews = [pending, ...submittedReviews];
+      let savedReview = pending;
+      let archiveError = "";
+      if (firebaseEnabled) {
+        try {
+          savedReview = await saveDocument("studentReviews", pending);
+        } catch (error) {
+          archiveError = error instanceof Error ? error.message : "The review could not be saved for moderation.";
+        }
+      }
+      const nextReviews = [savedReview, ...submittedReviews];
       setSubmittedReviews(nextReviews);
       let persistenceMessage = "";
       try {
@@ -107,7 +122,11 @@ export default function Home() {
         persistenceMessage = "Your review was emailed for moderation and is visible here for this session, but this browser could not save it for your next visit.";
       }
       setReviewState("pending");
-      setReviewMessage(persistenceMessage || "Your review was sent for moderation and is shown as pending. It will not be published as a verified testimonial unless approved.");
+      setReviewMessage(archiveError
+        ? `Your review was emailed, but could not be added to the moderation queue: ${archiveError}`
+        : persistenceMessage || (firebaseEnabled
+          ? "Your review was sent for moderation. It will be published if approved."
+          : "Your review was emailed for moderation and is shown only in this browser because Firebase is not configured."));
       setReview(emptyReview);
     } catch (error) {
       setReviewState("error");
@@ -122,10 +141,10 @@ export default function Home() {
       <section className="hero">
         <div className="wrap hero-grid">
           <div className="hero-copy">
-            <img className="hero-brand-logo" src={brandLogo} alt="TechAlfa Technology & Innovation" width="1412" height="1114" fetchPriority="high" />
+            <img className="hero-brand-logo" src={brandLogo} alt="TechAlfa India" width="1412" height="1114" fetchPriority="high" />
             <span className="eyebrow">A community for student builders</span>
-            <h1>Learn together.<br /><span>Build what’s next.</span></h1>
-            <p className="lead">TechAlfa brings students together in Nagpur and across India through coding, AI, hackathons, technical learning, peer collaboration, and hands-on projects.</p>
+            <h1>{homeContent.heroTitle || <>Learn together.<br /><span>Build what’s next.</span></>}</h1>
+            <p className="lead">{homeContent.heroSubtitle || "TechAlfa brings students together in Nagpur and across India through coding, AI, hackathons, technical learning, peer collaboration, and hands-on projects."}</p>
             <div className="button-row">
               <Link className="btn primary" to="/join">Join Community <Icon name="arrow" /></Link>
               <Link className="btn secondary" to="/events"><Icon name="calendar" /> Explore Events</Link>
@@ -133,7 +152,7 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-visual">
-            <img className="hero-community-logo" src={brandLogo} alt="TechAlfa Community" width="1412" height="1114" />
+            <ParticleMorph />
           </div>
         </div>
       </section>
@@ -141,13 +160,14 @@ export default function Home() {
       <section className="section wrap home-about" id="about-techalfa">
         <Reveal className="home-about-copy">
           <span className="eyebrow">About TechAlfa</span>
-          <h2>Connect curious minds. Turn shared ideas into real-world skills.</h2>
-          <p>TechAlfa is a technology-driven community connecting students, colleges, and industry through learning, collaboration, innovation, and practical opportunities. We create space for students to learn by building, collaborate on meaningful projects, participate in technical events, and develop skills for real-world challenges.</p>
-          <p>Our mission is to build an inclusive ecosystem where knowledge is shared, ideas become projects, and collaboration creates opportunities for everyone.</p>
+          {contentError && <p className="form-message error" role="status">Updated homepage content could not be loaded. Showing the existing page content.</p>}
+          <h2>{homeContent.homeAboutTitle || "Connect curious minds. Turn shared ideas into real-world skills."}</h2>
+          <p>{homeContent.homeAboutText || "TechAlfa is a technology-driven community connecting students, colleges, and industry through learning, collaboration, innovation, and practical opportunities. We create space for students to learn by building, collaborate on meaningful projects, participate in technical events, and develop skills for real-world challenges."}</p>
+          {!homeContent.homeAboutText && <p>Our mission is to build an inclusive ecosystem where knowledge is shared, ideas become projects, and collaboration creates opportunities for everyone.</p>}
           <Link className="btn primary about-button" to="/about">About TechAlfa <Icon name="arrow" /></Link>
         </Reveal>
         <Reveal className="about-image-card" delay={100}>
-          <img src={homeAboutImage} alt="TechAlfa community and technology" loading="lazy" />
+          <img src={homeContent.homeAboutImage || homeAboutImage} alt="TechAlfa community and technology" loading="lazy" />
           <span className="about-image-note"><Icon name="users" /> Learning and building together</span>
         </Reveal>
       </section>
@@ -158,6 +178,7 @@ export default function Home() {
             <div><span className="eyebrow">Community calendar</span><h2>Upcoming Events</h2></div>
             <Link className="text-link" to="/events">View all events <Icon name="arrow" /></Link>
           </div>
+          {eventsError && <p className="form-message error" role="status">Live events could not be loaded. Showing the current published event information.</p>}
           {upcomingEvents.length > 0 ? (
             <div className="event-grid">{upcomingEvents.map((event) => <EventCard key={event.id} event={event} />)}</div>
           ) : (
@@ -198,11 +219,12 @@ export default function Home() {
 
       <section className="section wrap" id="student-experiences">
         <div className="section-heading review-heading">
-          <div><span className="eyebrow">Student Experiences</span><h2>Stories from the community</h2><p className="section-intro">Community reviews shared here are awaiting moderation.</p></div>
+          <div><span className="eyebrow">Student Experiences</span><h2>Stories from the community</h2><p className="section-intro">Experiences are reviewed before they are published here.</p></div>
           <button className="btn primary" type="button" onClick={() => { setReviewState("idle"); setReviewMessage(""); setReviewOpen(true); }}>Add Your Review <Icon name="arrow" /></button>
         </div>
         <div className="testimonial-grid">
-          {submittedReviews.length ? submittedReviews.map((item, index) => (
+          {reviewsError && <p className="form-message error" role="status">Published experiences could not be loaded. Please try again later.</p>}
+          {[...approvedReviews, ...submittedReviews.filter((item) => !approvedReviews.some((published) => published.id && published.id === item.id))].length ? [...approvedReviews, ...submittedReviews.filter((item) => !approvedReviews.some((published) => published.id && published.id === item.id))].map((item, index) => (
             <Reveal as="article" className="testimonial-card review-card" delay={index * 65} key={`${item.name}-${index}`}>
               <span className="review-status">{item.status === "pending" ? "Pending approval" : item.status}</span>
               <div className="review-author">
@@ -220,7 +242,7 @@ export default function Home() {
       <section className="wrap section join-promo-section">
         <Reveal as="div" className="join-promo">
           <div className="join-promo-copy">
-            <span className="eyebrow">Why Join TechAlfa Community?</span>
+            <span className="eyebrow">Why Join TechAlfa India?</span>
             <h2>Build. Learn. Connect. Grow.</h2>
             <p>Join a community where technology meets collaboration. Explore new ideas, work on meaningful projects, connect with like-minded students and professionals, participate in technical events, and take the next step in your technology journey.</p>
             <Link className="btn primary" to="/join">Join Community <Icon name="arrow" /></Link>

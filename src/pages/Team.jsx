@@ -2,8 +2,11 @@ import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import Reveal from "../components/Reveal";
 import { teamMembers } from "../data";
+import usePublicCollection from "../usePublicCollection";
 
 export default function Team() {
+  const { data: publicMembers, error } = usePublicCollection("teamMembers", []);
+  const members = [...teamMembers, ...publicMembers];
   return (
     <main>
       <section className="team-page-hero">
@@ -15,18 +18,20 @@ export default function Team() {
       </section>
       <section className="section section-tint">
         <div className="wrap">
+          {error && <p className="form-message error" role="status">Live team profiles could not be loaded. Showing the current published team information.</p>}
           <div className="team-section-heading">
             <div><span className="eyebrow">Leadership</span><h2>Community leadership</h2></div>
           </div>
           <div className="team-leader-grid">
-            {teamMembers.map((leader, index) => (
-              <Reveal as="article" className="team-profile-card" delay={index * 80} key={leader.position}>
+            {members.map((leader, index) => (
+              <Reveal as="article" className="team-profile-card" delay={index * 80} key={leader.id || `${leader.position}-${leader.name}`}>
                 <div className="team-profile-portrait">
-                  <img src={leader.image} alt={leader.name} loading="lazy" />
+                  {leader.image ? <img src={leader.image} alt={leader.name} loading="lazy" /> : <span className="admin-person-placeholder">{leader.name?.slice(0, 1)}</span>}
                 </div>
                 <div className="team-profile-content">
-                  <span className="tag">{leader.position}</span>
+                  <span className="tag">{leader.role || leader.position}</span>
                   <h3>{leader.name}</h3>
+                  {leader.socialLink && <a className="text-link" href={leader.socialLink} target="_blank" rel="noopener noreferrer">Connect with {leader.name}</a>}
                 </div>
               </Reveal>
             ))}
