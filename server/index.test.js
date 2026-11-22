@@ -106,13 +106,13 @@ test("rejects honeypot submissions and limits repeated requests", async () => {
   assert.equal(limited.status, 429);
 });
 
-test("creates admin sessions for verified allowlisted accounts and existing admin claims", async () => {
+test("creates admin sessions for allowlisted accounts and verified admin claims", async () => {
   const tokens = {
     firstAdmin: { admin: false, email_verified: true, email: "techalfaadmin@gmail.com" },
-    secondAdmin: { admin: false, email_verified: true, email: "lekh@gmail.com" },
+    secondAdmin: { admin: false, email_verified: false, email: " LEKH@gmail.com " },
     claimedAdmin: { admin: true, email_verified: true, email: "claimed@example.com" },
     other: { admin: false, email_verified: true, email: "other@example.com" },
-    unverified: { admin: false, email_verified: false, email: "techalfaadmin@gmail.com" },
+    unverifiedOther: { admin: false, email_verified: false, email: "other@example.com" },
   };
   const authServer = createAppServer({
     env: { VITE_FIREBASE_PROJECT_ID: "techalfa-test" },
@@ -125,7 +125,7 @@ test("creates admin sessions for verified allowlisted accounts and existing admi
     const denied = await fetch(authUrl);
     assert.equal(denied.status, 401);
 
-    for (const token of ["other", "unverified"]) {
+    for (const token of ["other", "unverifiedOther"]) {
       const unauthorized = await fetch(authUrl, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },

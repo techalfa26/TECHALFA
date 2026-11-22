@@ -50,7 +50,6 @@ export default function Footer() {
               <li><a href={`mailto:${hrEmail}`}>{hrEmail}</a></li>
               <li><a href={`tel:${contactPhone.replace(/\s+/g, "")}`}>{contactPhone}</a></li>
             </ul>
-            <Link className="admin-signin-link" to="/admin/login">Admin Sign In</Link>
             <Link className="btn primary" to="/join">Join Community <Icon name="arrow" /></Link>
           </div>
         </div>

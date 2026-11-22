@@ -14,6 +14,7 @@ import {
 import { addDoc, collection, deleteDoc, doc, getDocs, getFirestore, onSnapshot, query, serverTimestamp, setDoc, updateDoc, where } from "firebase/firestore";
 import { deleteObject, getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { hasAdminAccess } from "./adminAuthorization";
+import { dispatchAdminFeedback, getAdminErrorMessage, runAdminOperation } from "./adminFeedback";
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY ?? "",
@@ -52,59 +53,71 @@ export const firebaseApp = firebaseEnabled
 export const auth = firebaseApp ? getAuth(firebaseApp) : null;
 export const db = firebaseApp ? getFirestore(firebaseApp) : null;
 export const database = firebaseApp ? getDatabase(firebaseApp) : null;
-export const storage = firebaseApp && firebaseConfig.storageBucket ? getStorage(firebaseApp) : null;
+export const storage = firebaseApp && firebaseConfig.storageBucket
+  ? getStorage(firebaseApp, `gs://${firebaseConfig.storageBucket.trim()}`)
+  : null;
 
 export function watchAuthState(callback) {
   if (!auth) {
     callback(null);
     return () => undefined;
   }
-  return onAuthStateChanged(auth, callback);
+  return onAuthStateChanged(auth, callback, (error) => {
+    dispatchAdminFeedback({ phase: "result", message: getAdminErrorMessage(error), type: "error" });
+  });
 }
 
 export async function signInAdmin(email, password, rememberMe = true) {
-  if (!auth) {
-    throw new Error("Firebase is not configured. Add the VITE_FIREBASE_* environment values to enable admin authentication.");
-  }
+  return runAdminOperation("Signing in…", async () => {
+    if (!auth) {
+      throw new Error("Firebase is not configured. Add the VITE_FIREBASE_* environment values to enable admin authentication.");
+    }
 
-  const safeEmail = String(email ?? "").trim();
-  const safePassword = String(password ?? "");
+    const safeEmail = String(email ?? "").trim();
+    const safePassword = String(password ?? "");
 
-  if (!safeEmail || !safePassword) {
-    throw new Error("Enter the admin email and password.");
-  }
+    if (!safeEmail || !safePassword) {
+      throw new Error("Enter the admin email and password.");
+    }
 
-  await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
-  const result = await signInWithEmailAndPassword(auth, safeEmail, safePassword);
-  if (!(await isAuthorizedAdmin(result.user))) {
-    await signOut(auth);
-    throw new Error("This account does not have administrator access.");
-  }
-  return result;
+    await setPersistence(auth, rememberMe ? browserLocalPersistence : browserSessionPersistence);
+    const result = await signInWithEmailAndPassword(auth, safeEmail, safePassword);
+    if (!(await isAuthorizedAdmin(result.user))) {
+      await signOut(auth);
+      throw new Error("This account does not have administrator access.");
+    }
+    return result;
+  }, "Signed in successfully.");
 }
 
 export async function isAuthorizedAdmin(user) {
   if (!user) return false;
-  const token = await getIdTokenResult(user, true);
-  return hasAdminAccess({
-    email: token.claims.email ?? user.email,
-    emailVerified: token.claims.email_verified === true,
-    adminClaim: token.claims.admin === true,
+  return runAdminOperation("Checking administrator access…", async () => {
+    const token = await getIdTokenResult(user, true);
+    return hasAdminAccess({
+      email: token.claims.email || user.email,
+      emailVerified: token.claims.email_verified === true,
+      adminClaim: token.claims.admin === true,
+    });
   });
 }
 
 export async function sendAdminPasswordReset(email) {
-  if (!auth) {
-    throw new Error("Firebase is not configured. Add the VITE_FIREBASE_* environment values to enable password reset.");
-  }
-  const safeEmail = String(email ?? "").trim();
-  if (!safeEmail) throw new Error("Enter your email address to request a password reset.");
-  await sendPasswordResetEmail(auth, safeEmail);
+  return runAdminOperation("Sending password reset…", async () => {
+    if (!auth) {
+      throw new Error("Firebase is not configured. Add the VITE_FIREBASE_* environment values to enable password reset.");
+    }
+    const safeEmail = String(email ?? "").trim();
+    if (!safeEmail) throw new Error("Enter your email address to request a password reset.");
+    await sendPasswordResetEmail(auth, safeEmail);
+  }, "Password reset requested.");
 }
 
 export async function signOutAdmin() {
-  if (!auth) return;
-  await signOut(auth);
+  return runAdminOperation("Signing out…", async () => {
+    if (!auth) return;
+    await signOut(auth);
+  }, "Signed out.");
 }
 
 export function toDateValue(value) {
@@ -124,51 +137,61 @@ export function formatDisplayDate(value) {
 }
 
 export async function saveDocument(collectionName, payload) {
-  if (!db) {
-    throw new Error("Firestore is not configured. Add the VITE_FIREBASE_* environment values.");
-  }
-  const record = {
-    ...payload,
-    createdAt: payload.createdAt ?? serverTimestamp(),
-    updatedAt: serverTimestamp(),
-  };
+  return runAdminOperation("Saving changes…", async () => {
+    if (!db) {
+      throw new Error("Firestore is not configured. Add the VITE_FIREBASE_* environment values.");
+    }
+    const record = {
+      ...payload,
+      createdAt: payload.createdAt ?? serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
 
-  const created = await addDoc(collection(db, collectionName), record);
-  return { ...record, id: created.id };
+    const created = await addDoc(collection(db, collectionName), record);
+    return { ...record, id: created.id };
+  }, "Changes saved successfully.");
 }
 
 export async function saveDocumentById(collectionName, id, payload) {
-  if (!db) throw new Error("Firestore is not configured. Add the VITE_FIREBASE_* environment values.");
-  const record = { ...payload, updatedAt: serverTimestamp() };
-  await setDoc(doc(db, collectionName, id), record, { merge: true });
-  return { id, ...record };
+  return runAdminOperation("Saving changes…", async () => {
+    if (!db) throw new Error("Firestore is not configured. Add the VITE_FIREBASE_* environment values.");
+    const record = { ...payload, updatedAt: serverTimestamp() };
+    await setDoc(doc(db, collectionName, id), record, { merge: true });
+    return { id, ...record };
+  }, "Changes saved successfully.");
 }
 
 export async function updateDocumentStatus(collectionName, id, nextData) {
-  if (!db) {
-    throw new Error("Firestore is not configured. Add the VITE_FIREBASE_* environment values.");
-  }
-  const ref = doc(db, collectionName, id);
-  await updateDoc(ref, { ...nextData, updatedAt: serverTimestamp() });
+  return runAdminOperation("Saving changes…", async () => {
+    if (!db) {
+      throw new Error("Firestore is not configured. Add the VITE_FIREBASE_* environment values.");
+    }
+    const ref = doc(db, collectionName, id);
+    await updateDoc(ref, { ...nextData, updatedAt: serverTimestamp() });
+  }, "Changes saved successfully.");
 }
 
 export async function deleteDocument(collectionName, id) {
-  if (!db) throw new Error("Firestore is not configured. Add the VITE_FIREBASE_* environment values.");
-  await deleteDoc(doc(db, collectionName, id));
+  return runAdminOperation("Deleting record…", async () => {
+    if (!db) throw new Error("Firestore is not configured. Add the VITE_FIREBASE_* environment values.");
+    await deleteDoc(doc(db, collectionName, id));
+  }, "Record deleted successfully.");
 }
 
 export async function readCollection(collectionName) {
-  if (!db) throw new Error("Firestore is not configured. Add the VITE_FIREBASE_* environment values.");
-  const ref = collection(db, collectionName);
-  const snapshot = await getDocs(ref);
-  return snapshot.docs.map((document) => ({
-    ...document.data(),
-    id: document.id,
-  })).sort((left, right) => {
-    const leftDate = toDateValue(left.createdAt ?? left.submittedAt);
-    const rightDate = toDateValue(right.createdAt ?? right.submittedAt);
-    return (rightDate instanceof Date ? rightDate.getTime() : 0) - (leftDate instanceof Date ? leftDate.getTime() : 0);
-  });
+  return runAdminOperation("Loading records…", async () => {
+    if (!db) throw new Error("Firestore is not configured. Add the VITE_FIREBASE_* environment values.");
+    const ref = collection(db, collectionName);
+    const snapshot = await getDocs(ref);
+    return snapshot.docs.map((document) => ({
+      ...document.data(),
+      id: document.id,
+    })).sort((left, right) => {
+      const leftDate = toDateValue(left.createdAt ?? left.submittedAt);
+      const rightDate = toDateValue(right.createdAt ?? right.submittedAt);
+      return (rightDate instanceof Date ? rightDate.getTime() : 0) - (leftDate instanceof Date ? leftDate.getTime() : 0);
+    });
+  }, "Data loaded successfully.");
 }
 
 export function watchCollection(collectionName, onData, onError) {
@@ -186,24 +209,31 @@ export function watchCollection(collectionName, onData, onError) {
       const rightDate = toDateValue(right.createdAt ?? right.submittedAt);
       return (rightDate instanceof Date ? rightDate.getTime() : 0) - (leftDate instanceof Date ? leftDate.getTime() : 0);
     }));
-  }, onError);
+  }, (error) => {
+    dispatchAdminFeedback({ phase: "result", message: getAdminErrorMessage(error), type: "error" });
+    onError(error);
+  });
 }
 
 export async function uploadImage(file, folder) {
-  if (!storage) {
-    throw new Error("Firebase Storage is not configured. Set VITE_FIREBASE_STORAGE_BUCKET and enable Storage for this project.");
-  }
-  if (!(file instanceof File) || !file.type.startsWith("image/")) {
-    throw new Error("Choose a valid image file.");
-  }
-  if (file.size >= 10 * 1024 * 1024) throw new Error("Images must be smaller than 10 MB.");
-  const safeName = file.name.replace(/[^\w.-]/g, "_");
-  const imageRef = ref(storage, `${folder}/${crypto.randomUUID()}-${safeName}`);
-  await uploadBytes(imageRef, file, { contentType: file.type });
-  return { url: await getDownloadURL(imageRef), path: imageRef.fullPath };
+  return runAdminOperation("Uploading image…", async () => {
+    if (!storage) {
+      throw new Error("Firebase Storage is not configured. Set VITE_FIREBASE_STORAGE_BUCKET and enable Storage for this project.");
+    }
+    if (!(file instanceof File) || !file.type.startsWith("image/")) {
+      throw new Error("Choose a valid image file.");
+    }
+    if (file.size >= 10 * 1024 * 1024) throw new Error("Images must be smaller than 10 MB.");
+    const safeName = file.name.replace(/[^\w.-]/g, "_");
+    const imageRef = ref(storage, `${folder}/${crypto.randomUUID()}-${safeName}`);
+    await uploadBytes(imageRef, file, { contentType: file.type });
+    return { url: await getDownloadURL(imageRef), path: imageRef.fullPath };
+  }, "Image uploaded successfully.");
 }
 
 export async function deleteStorageFile(path) {
-  if (!storage) throw new Error("Firebase Storage is not configured.");
-  await deleteObject(ref(storage, path));
+  return runAdminOperation("Removing image…", async () => {
+    if (!storage) throw new Error("Firebase Storage is not configured.");
+    await deleteObject(ref(storage, path));
+  }, "Image deleted successfully.");
 }

@@ -3,9 +3,9 @@ service firebase.storage {
   match /b/{bucket}/o {
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.get('email_verified', false) == true
-        && (request.auth.token.get('admin', false) == true
-          || request.auth.token.get('email', '') in [
+        && ((request.auth.token.get('email_verified', false) == true
+            && request.auth.token.get('admin', false) == true)
+          || request.auth.token.get('email', '').trim().lower() in [
             'techalfaadmin@gmail.com',
             'lekh@gmail.com'
           ]);

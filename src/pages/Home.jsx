@@ -152,7 +152,9 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-visual">
-            <ParticleMorph />
+            {homeContent.heroImage
+              ? <img className="hero-content-image" src={homeContent.heroImage} alt="TechAlfa community" />
+              : <ParticleMorph />}
           </div>
         </div>
       </section>

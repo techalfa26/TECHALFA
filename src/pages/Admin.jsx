@@ -1,11 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, NavLink, useNavigate } from "react-router-dom";
-import { deleteDocument, deleteStorageFile, firebaseConfigurationError, firebaseEnabled, isAuthorizedAdmin, readCollection, saveDocument, sendAdminPasswordReset, signInAdmin, signOutAdmin, updateDocumentStatus, uploadImage, watchAuthState } from "../firebase";
+import { deleteDocument, deleteStorageFile, firebaseConfigurationError, firebaseEnabled, isAuthorizedAdmin, readCollection, saveDocument, saveDocumentById, sendAdminPasswordReset, signInAdmin, signOutAdmin, updateDocumentStatus, uploadImage, watchAuthState } from "../firebase";
 import { isAdminEmail } from "../adminAuthorization";
 import { getAdminSignInErrorMessage } from "../adminAuthErrors";
+import { dispatchAdminFeedback, getAdminErrorMessage } from "../adminFeedback";
 import { logoutAdminSession } from "./adminSession";
+import { events as defaultEvents, opportunities as defaultOpportunities } from "../data";
 
 const adminSessionKey = "techalfa-admin-session";
+
+function reportAdminError(error) {
+  dispatchAdminFeedback({ phase: "result", message: getAdminErrorMessage(error), type: "error" });
+}
 
 const navigation = [
   { path: "/admin/dashboard", label: "Dashboard" },
@@ -18,7 +24,6 @@ const navigation = [
   { path: "/admin/opportunity-applications", label: "Opportunity Applications" },
   { path: "/admin/student-reviews", label: "Testimonials" },
   { path: "/admin/community-applications", label: "Community Applications" },
-  { path: "/admin/website-content", label: "Website Content" },
   { path: "/admin/contact-messages", label: "Contact Messages" },
   { path: "/admin/settings", label: "Settings" },
 ];
@@ -67,6 +72,15 @@ function getEventStatus(event) {
     return new Date(`${date}T23:59:59`) < new Date() ? "past" : "upcoming";
   }
   return event.status === "past" ? "past" : "upcoming";
+}
+
+function mergeDefaultRecords(defaults, records) {
+  const recordsById = new Map(records.map((record) => [record.id, record]));
+  const defaultIds = new Set(defaults.map((record) => record.id));
+  return [
+    ...defaults.map((record) => ({ ...record, ...recordsById.get(record.id) })),
+    ...records.filter((record) => !defaultIds.has(record.id)),
+  ];
 }
 
 export function AdminShell({ currentPath, title, subtitle, children, onLogout }) {
@@ -166,6 +180,7 @@ export function AdminLogin() {
       writeJson(adminSessionKey, { authenticated: true });
       navigate("/admin/dashboard", { replace: true });
     } catch (error) {
+      reportAdminError(error);
       setMessage(getAdminSignInErrorMessage(error));
     } finally {
       setLoading(false);
@@ -184,6 +199,7 @@ export function AdminLogin() {
         setResetMessage("If an account exists for that address, a password reset link will be sent.");
         return;
       }
+      reportAdminError(error);
       setMessage(error?.code === "auth/invalid-email"
         ? "Enter a valid email address to request a reset."
         : error?.code === "auth/too-many-requests"
@@ -304,6 +320,7 @@ export function AdminDashboard() {
         setData(next);
         setLoadError("");
       } catch (error) {
+        reportAdminError(error);
         setData(getData());
         setLoadError(error instanceof Error ? error.message : "Unable to read dashboard data from Firestore.");
       } finally {
@@ -488,6 +505,7 @@ export function AdminJoinApplications() {
         if (!cancelled) setSubmissions(items);
         if (!cancelled) setLoadError("");
       } catch (error) {
+        reportAdminError(error);
         if (!cancelled) setSubmissions([]);
         if (!cancelled) setLoadError(error instanceof Error ? error.message : "Unable to read community applications.");
       } finally {
@@ -505,7 +523,7 @@ export function AdminJoinApplications() {
       await updateDocumentStatus("communityApplications", id, { status });
       setSubmissions((current) => current.map((item) => item.id === id ? { ...item, status } : item));
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Unable to update this application.");
+      reportAdminError(error);
     }
   }
 
@@ -516,7 +534,7 @@ export function AdminJoinApplications() {
       await deleteDocument("communityApplications", id);
       setSubmissions((current) => current.filter((item) => item.id !== id));
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Unable to delete this application.");
+      reportAdminError(error);
     }
   }
 
@@ -577,6 +595,7 @@ export function AdminStudentReviews() {
         if (!cancelled) setReviews(items);
         if (!cancelled) setLoadError("");
       } catch (error) {
+        reportAdminError(error);
         if (!cancelled) setReviews([]);
         if (!cancelled) setLoadError(error instanceof Error ? error.message : "Unable to read student reviews.");
       } finally {
@@ -594,7 +613,7 @@ export function AdminStudentReviews() {
       await updateDocumentStatus("studentReviews", id, { status });
       setReviews((current) => current.map((item) => item.id === id ? { ...item, status } : item));
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Unable to update this review.");
+      reportAdminError(error);
     }
   }
 
@@ -604,7 +623,7 @@ export function AdminStudentReviews() {
       await deleteDocument("studentReviews", id);
       setReviews((current) => current.filter((item) => item.id !== id));
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Unable to delete this review.");
+      reportAdminError(error);
     }
   }
 
@@ -658,6 +677,7 @@ export function AdminStudentReviews() {
       }
       resetReviewForm();
     } catch (error) {
+      reportAdminError(error);
       let cleanupMessage = "";
       if (uploadedPath && !editingReview) {
         try {
@@ -740,6 +760,7 @@ export function AdminContactMessages() {
         if (!cancelled) setContacts(items);
         if (!cancelled) setLoadError("");
       } catch (error) {
+        reportAdminError(error);
         if (!cancelled) setContacts([]);
         if (!cancelled) setLoadError(error instanceof Error ? error.message : "Unable to read contact messages.");
       } finally {
@@ -757,7 +778,7 @@ export function AdminContactMessages() {
       await updateDocumentStatus("contactMessages", id, { status: nextStatus });
       setContacts((current) => current.map((item) => item.id === id ? { ...item, status: nextStatus } : item));
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Unable to update this message.");
+      reportAdminError(error);
     }
   }
 
@@ -768,7 +789,7 @@ export function AdminContactMessages() {
       await deleteDocument("contactMessages", id);
       setContacts((current) => current.filter((item) => item.id !== id));
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Unable to delete this message.");
+      reportAdminError(error);
     }
   }
 
@@ -823,6 +844,7 @@ export function AdminTeams() {
         if (!cancelled) setTeams(items);
         if (!cancelled) setLoadError("");
       } catch (error) {
+        reportAdminError(error);
         if (!cancelled) setTeams([]);
         if (!cancelled) setLoadError(error instanceof Error ? error.message : "Unable to read teams.");
       } finally {
@@ -842,7 +864,7 @@ export function AdminTeams() {
       const item = await saveDocument("teams", { name: name.trim(), leader: "Unassigned", members: [] });
       setTeams((current) => [...current, item]);
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Unable to create this team.");
+      reportAdminError(error);
     }
   }
 
@@ -856,7 +878,7 @@ export function AdminTeams() {
       await updateDocumentStatus("teams", team.id, changes);
       setTeams((current) => current.map((item) => item.id === team.id ? { ...item, ...changes } : item));
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Unable to update this team.");
+      reportAdminError(error);
     }
   }
 
@@ -870,7 +892,7 @@ export function AdminTeams() {
       await updateDocumentStatus("teams", team.id, { members });
       setTeams((current) => current.map((item) => item.id === team.id ? { ...item, members } : item));
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Unable to add this member.");
+      reportAdminError(error);
     }
   }
 
@@ -880,7 +902,7 @@ export function AdminTeams() {
       await updateDocumentStatus("teams", team.id, { members });
       setTeams((current) => current.map((item) => item.id === team.id ? { ...item, members } : item));
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Unable to remove this member.");
+      reportAdminError(error);
     }
   }
 
@@ -890,7 +912,7 @@ export function AdminTeams() {
       await deleteDocument("teams", team.id);
       setTeams((current) => current.filter((item) => item.id !== team.id));
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Unable to delete this team.");
+      reportAdminError(error);
     }
   }
 
@@ -931,7 +953,8 @@ export function AdminTeams() {
 }
 
 export function AdminOpportunities() {
-  const [opportunities, setOpportunities] = useState(() => getData().opportunities);
+  const [opportunities, setOpportunities] = useState(() => defaultOpportunities);
+  const storedOpportunityIds = useRef(new Set());
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [query, setQuery] = useState("");
@@ -941,6 +964,7 @@ export function AdminOpportunities() {
   const [opportunityForm, setOpportunityForm] = useState({ title: "", category: "COMMUNITY", deadline: "", description: "", applicationLink: "/join" });
   const [savingOpportunity, setSavingOpportunity] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [message, setMessage] = useState("");
   const session = useMemo(() => readJson(adminSessionKey, null), []);
 
   useEffect(() => {
@@ -950,9 +974,13 @@ export function AdminOpportunities() {
       setLoading(true);
       try {
         const items = await readCollection("opportunities");
-        if (!cancelled) setOpportunities(items);
+        if (!cancelled) {
+          storedOpportunityIds.current = new Set(items.map((item) => item.id));
+          setOpportunities(mergeDefaultRecords(defaultOpportunities, items));
+        }
         if (!cancelled) setLoadError("");
       } catch (error) {
+        reportAdminError(error);
         if (!cancelled) setOpportunities([]);
         if (!cancelled) setLoadError(error instanceof Error ? error.message : "Unable to read opportunities.");
       } finally {
@@ -967,12 +995,21 @@ export function AdminOpportunities() {
 
   async function togglePublished(id) {
     const activeItem = opportunities.find((item) => item.id === id);
-    const published = !(activeItem?.published ?? false);
+    const published = activeItem?.published === false;
+    setActionError("");
+    setMessage("");
     try {
-      await updateDocumentStatus("opportunities", id, { published });
+      if (storedOpportunityIds.current.has(id)) {
+        await updateDocumentStatus("opportunities", id, { published });
+      } else {
+        await saveDocumentById("opportunities", id, { published });
+        storedOpportunityIds.current.add(id);
+      }
       setOpportunities((current) => current.map((item) => item.id === id ? { ...item, published } : item));
+      setMessage(published ? "Opportunity published." : "Opportunity unpublished.");
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Unable to update this opportunity.");
+      reportAdminError(error);
+      setActionError(error instanceof Error ? error.message : "Unable to update this opportunity.");
     }
   }
 
@@ -996,6 +1033,7 @@ export function AdminOpportunities() {
     event.preventDefault();
     setSavingOpportunity(true);
     setActionError("");
+    setMessage("");
     const payload = {
       title: opportunityForm.title.trim(),
       category: opportunityForm.category.trim(),
@@ -1006,14 +1044,22 @@ export function AdminOpportunities() {
     try {
       if (!payload.title || !payload.category || !payload.description) throw new Error("Enter a title, category, and description.");
       if (editingOpportunity) {
-        await updateDocumentStatus("opportunities", editingOpportunity.id, payload);
+        if (storedOpportunityIds.current.has(editingOpportunity.id)) {
+          await updateDocumentStatus("opportunities", editingOpportunity.id, payload);
+        } else {
+          await saveDocumentById("opportunities", editingOpportunity.id, payload);
+          storedOpportunityIds.current.add(editingOpportunity.id);
+        }
         setOpportunities((current) => current.map((entry) => entry.id === editingOpportunity.id ? { ...entry, ...payload } : entry));
       } else {
         const created = await saveDocument("opportunities", { ...payload, published: true });
+        storedOpportunityIds.current.add(created.id);
         setOpportunities((current) => [...current, created]);
       }
       resetOpportunityForm();
+      setMessage(editingOpportunity ? "Opportunity updated." : "Opportunity added.");
     } catch (error) {
+      reportAdminError(error);
       setActionError(error instanceof Error ? error.message : "Unable to save this opportunity.");
     } finally {
       setSavingOpportunity(false);
@@ -1022,11 +1068,22 @@ export function AdminOpportunities() {
 
   async function removeOpportunity(item) {
     if (!window.confirm(`Delete ${item.title}?`)) return;
+    setActionError("");
+    setMessage("");
     try {
+      if (defaultOpportunities.some((entry) => entry.id === item.id)) {
+        await saveDocumentById("opportunities", item.id, { published: false });
+        storedOpportunityIds.current.add(item.id);
+        setOpportunities((current) => current.map((entry) => entry.id === item.id ? { ...entry, published: false } : entry));
+        setMessage("Opportunity unpublished.");
+        return;
+      }
       await deleteDocument("opportunities", item.id);
       setOpportunities((current) => current.filter((entry) => entry.id !== item.id));
+      setMessage("Opportunity deleted.");
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Unable to delete this opportunity.");
+      reportAdminError(error);
+      setActionError(error instanceof Error ? error.message : "Unable to delete this opportunity.");
     }
   }
 
@@ -1047,6 +1104,8 @@ export function AdminOpportunities() {
         {loading && <span className="empty-note">Loading opportunities…</span>}
       </div>
       {loadError && <p className="form-message error" role="alert">Firestore data could not be loaded: {loadError}</p>}
+      {actionError && <p className="form-message error" role="alert">{actionError}</p>}
+      {message && <p className="form-message success" role="status">{message}</p>}
       {formOpen && (
         <form className="admin-card admin-edit-form" onSubmit={saveOpportunity}>
           <div className="admin-section-heading"><div><h2>{editingOpportunity ? "Edit opportunity" : "Add opportunity"}</h2><p>Published opportunities appear on the public Opportunities page.</p></div><button type="button" className="btn secondary" onClick={resetOpportunityForm}>Cancel</button></div>
@@ -1102,6 +1161,7 @@ export function AdminOpportunityApplications() {
         if (!cancelled) setApplications(items);
         if (!cancelled) setLoadError("");
       } catch (error) {
+        reportAdminError(error);
         if (!cancelled) setApplications([]);
         if (!cancelled) setLoadError(error instanceof Error ? error.message : "Unable to read opportunity applications.");
       } finally {
@@ -1119,7 +1179,7 @@ export function AdminOpportunityApplications() {
       await updateDocumentStatus("opportunityApplications", id, { status });
       setApplications((current) => current.map((item) => item.id === id ? { ...item, status } : item));
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Unable to update this application.");
+      reportAdminError(error);
     }
   }
 
@@ -1129,7 +1189,7 @@ export function AdminOpportunityApplications() {
       await deleteDocument("opportunityApplications", id);
       setApplications((current) => current.filter((item) => item.id !== id));
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Unable to delete this application.");
+      reportAdminError(error);
     }
   }
 
@@ -1172,16 +1232,19 @@ export function AdminOpportunityApplications() {
 }
 
 export function AdminEvents({ initialFilter = "all", pagePath = "/admin/events", pageTitle = "Events" }) {
-  const [eventData, setEventData] = useState(() => getData().events);
+  const [eventData, setEventData] = useState(() => defaultEvents);
+  const storedEventIds = useRef(new Set());
   const [loading, setLoading] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState(initialFilter);
-  const [form, setForm] = useState({ title: "", date: "", category: "", venue: "", description: "", registrationUrl: "" });
+  const [form, setForm] = useState({ title: "", date: "", category: "", venue: "", mode: "In person", description: "", registrationUrl: "" });
+  const [time, setTime] = useState("");
   const [editingEvent, setEditingEvent] = useState(null);
   const [imageFile, setImageFile] = useState(null);
   const [saving, setSaving] = useState(false);
   const [actionError, setActionError] = useState("");
+  const [message, setMessage] = useState("");
   const imagePreview = useMemo(() => imageFile ? URL.createObjectURL(imageFile) : "", [imageFile]);
 
   useEffect(() => () => { if (imagePreview) URL.revokeObjectURL(imagePreview); }, [imagePreview]);
@@ -1194,9 +1257,13 @@ export function AdminEvents({ initialFilter = "all", pagePath = "/admin/events",
       setLoading(true);
       try {
         const items = await readCollection("events");
-        if (!cancelled) setEventData(items);
+        if (!cancelled) {
+          storedEventIds.current = new Set(items.map((item) => item.id));
+          setEventData(mergeDefaultRecords(defaultEvents, items));
+        }
         if (!cancelled) setLoadError("");
       } catch (error) {
+        reportAdminError(error);
         if (!cancelled) setEventData([]);
         if (!cancelled) setLoadError(error instanceof Error ? error.message : "Unable to read events.");
       } finally {
@@ -1218,23 +1285,28 @@ export function AdminEvents({ initialFilter = "all", pagePath = "/admin/events",
       date: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "",
       category: event.category || "",
       venue: event.details?.venue || event.venue || "",
+      mode: event.mode || "",
       description: event.description || "",
       registrationUrl: event.details?.registrationUrl || event.registrationUrl || "",
     });
+    setTime(event.details?.time || "");
     setActionError("");
   }
 
   function resetEventForm() {
     setEditingEvent(null);
     setImageFile(null);
-    setForm({ title: "", date: "", category: "", venue: "", description: "", registrationUrl: "" });
+    setTime("");
+    setForm({ title: "", date: "", category: "", venue: "", mode: "In person", description: "", registrationUrl: "" });
   }
 
   async function saveEvent(event) {
     event.preventDefault();
     setSaving(true);
     setActionError("");
+    setMessage("");
     let uploadedPath = "";
+    let saved = false;
     try {
       let image = editingEvent?.image || "";
       let imageStoragePath = editingEvent?.imageStoragePath || "";
@@ -1256,23 +1328,39 @@ export function AdminEvents({ initialFilter = "all", pagePath = "/admin/events",
         venue: form.venue.trim(),
         image,
         imageStoragePath,
-        mode: "In person",
-        details: { ...(editingEvent?.details || {}), venue: form.venue.trim(), registrationUrl: form.registrationUrl.trim() },
+        mode: form.mode.trim(),
+        details: { ...(editingEvent?.details || {}), description: form.description.trim(), venue: form.venue.trim(), time: time.trim(), registrationUrl: form.registrationUrl.trim() },
+        published: true,
         status: eventDate.getTime() < new Date(`${new Date().toISOString().slice(0, 10)}T00:00:00`).getTime() ? "past" : "upcoming",
       };
       if (!payload.title || !payload.category || !payload.description) throw new Error("Complete the event title, category, and description.");
       if (editingEvent) {
-        await updateDocumentStatus("events", editingEvent.id, payload);
+        if (storedEventIds.current.has(editingEvent.id)) {
+          await updateDocumentStatus("events", editingEvent.id, payload);
+        } else {
+          await saveDocumentById("events", editingEvent.id, payload);
+          storedEventIds.current.add(editingEvent.id);
+        }
         setEventData((current) => current.map((item) => item.id === editingEvent.id ? { ...item, ...payload } : item));
-        if (imageFile && editingEvent.imageStoragePath) await deleteStorageFile(editingEvent.imageStoragePath);
       } else {
         const created = await saveDocument("events", payload);
+        storedEventIds.current.add(created.id);
         setEventData((current) => [...current, created]);
+      }
+      saved = true;
+      setMessage(editingEvent ? "Event updated." : "Event created.");
+      if (imageFile && editingEvent?.imageStoragePath) {
+        try {
+          await deleteStorageFile(editingEvent.imageStoragePath);
+        } catch {
+          setMessage("Event saved, but the previous image could not be removed from Storage.");
+        }
       }
       resetEventForm();
     } catch (error) {
+      reportAdminError(error);
       let cleanupMessage = "";
-      if (uploadedPath && !editingEvent) {
+      if (uploadedPath && !saved) {
         try {
           await deleteStorageFile(uploadedPath);
         } catch {
@@ -1288,12 +1376,37 @@ export function AdminEvents({ initialFilter = "all", pagePath = "/admin/events",
 
   async function removeEvent(event) {
     if (!window.confirm(`Delete ${event.title}?`)) return;
+    setActionError("");
+    setMessage("");
     try {
+      if (defaultEvents.some((entry) => entry.id === event.id)) {
+        await saveDocumentById("events", event.id, { published: false });
+        storedEventIds.current.add(event.id);
+        setEventData((current) => current.map((item) => item.id === event.id ? { ...item, published: false } : item));
+        setMessage("Event unpublished.");
+        return;
+      }
       await deleteDocument("events", event.id);
       setEventData((current) => current.filter((item) => item.id !== event.id));
       if (event.imageStoragePath) await deleteStorageFile(event.imageStoragePath);
+      setMessage("Event deleted.");
     } catch (error) {
-      window.alert(error instanceof Error ? error.message : "Unable to delete this event.");
+      reportAdminError(error);
+      setActionError(error instanceof Error ? error.message : "Unable to delete this event.");
+    }
+  }
+
+  async function publishEvent(event) {
+    setActionError("");
+    setMessage("");
+    try {
+      await saveDocumentById("events", event.id, { published: true });
+      storedEventIds.current.add(event.id);
+      setEventData((current) => current.map((item) => item.id === event.id ? { ...item, published: true } : item));
+      setMessage("Event published.");
+    } catch (error) {
+      reportAdminError(error);
+      setActionError(error instanceof Error ? error.message : "Unable to publish this event.");
     }
   }
 
@@ -1314,6 +1427,7 @@ export function AdminEvents({ initialFilter = "all", pagePath = "/admin/events",
       </div>
       {loadError && <p className="form-message error" role="alert">Firestore data could not be loaded: {loadError}</p>}
       {actionError && <p className="form-message error" role="alert">{actionError}</p>}
+      {message && <p className="form-message success" role="status">{message}</p>}
       <form className="admin-card admin-edit-form" id="admin-event-form" onSubmit={saveEvent}>
         <div className="admin-section-heading"><div><h2>{editingEvent ? "Edit event" : "Add an event"}</h2><p>Event status is classified automatically from its date.</p></div>{editingEvent && <button type="button" className="btn secondary" onClick={resetEventForm}>Cancel</button>}</div>
         <div className="admin-form-grid">
@@ -1321,6 +1435,8 @@ export function AdminEvents({ initialFilter = "all", pagePath = "/admin/events",
           <label className="field">Date<input type="date" value={form.date} onChange={(event) => setForm((current) => ({ ...current, date: event.target.value }))} required /></label>
           <label className="field">Category<input value={form.category} onChange={(event) => setForm((current) => ({ ...current, category: event.target.value }))} maxLength={80} required /></label>
           <label className="field">Venue<input value={form.venue} onChange={(event) => setForm((current) => ({ ...current, venue: event.target.value }))} maxLength={160} /></label>
+          <label className="field">Format<input value={form.mode} onChange={(event) => setForm((current) => ({ ...current, mode: event.target.value }))} maxLength={100} /></label>
+          <label className="field">Event time<input value={time} onChange={(event) => setTime(event.target.value)} maxLength={100} /></label>
           <label className="field">Registration link<input type="url" value={form.registrationUrl} onChange={(event) => setForm((current) => ({ ...current, registrationUrl: event.target.value }))} placeholder="https://" /></label>
           <label className="field">Event banner<input type="file" accept="image/*" onChange={(event) => setImageFile(event.target.files?.[0] || null)} /></label>
         </div>
@@ -1336,7 +1452,9 @@ export function AdminEvents({ initialFilter = "all", pagePath = "/admin/events",
             <span className={`status-badge ${getEventStatus(event) === "past" ? "rejected" : "accepted"}`}>{getEventStatus(event)}</span>
             <div className="button-set admin-card-actions">
               <button type="button" className="btn secondary" onClick={() => editEvent(event)}>Edit</button>
-              <button type="button" className="btn secondary" onClick={() => removeEvent(event)}>Delete</button>
+              {event.published === false
+                ? <button type="button" className="btn secondary" onClick={() => publishEvent(event)}>Publish</button>
+                : <button type="button" className="btn secondary" onClick={() => removeEvent(event)}>Delete</button>}
             </div>
           </article>
         ))}

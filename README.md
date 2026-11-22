@@ -17,13 +17,21 @@ The admin portal uses Firebase Authentication (Email/Password), Firestore, and F
 
 Vite reads `.env.local` when the dev server starts and embeds `VITE_*` values into the frontend during `npm run build`; changing values requires restarting the dev server or rebuilding and redeploying `dist`. For production, configure the same variables in the deployment provider's environment settings for every environment that runs the build (for Vercel, **Project → Settings → Environment Variables**), then redeploy. `.env.local` is ignored by Git. Firebase web app configuration is client configuration, not an admin credential; never put service-account keys or other private server credentials in `VITE_*` variables or browser code. Enable Email/Password sign-in, create Firestore and Storage, and enable Firebase Authentication email-enumeration protection.
 
-Admin access is granted only by the verified Firebase ID-token custom claim `admin: true`; no admin email or password is embedded in the site. Grant or remove the claim from a trusted environment using the Firebase Admin SDK and a Firebase Auth UID:
+Admin access is granted to the configured administrator email addresses after Firebase Authentication, or to other accounts with the verified Firebase ID-token custom claim `admin: true`. Email comparisons are normalized, and no password is embedded in the site. Grant or remove the claim from a trusted environment using the Firebase Admin SDK and a Firebase Auth UID:
 
 ```js
 await getAuth().setCustomUserClaims(uid, { admin: true });
 ```
 
-After changing claims, the user must sign out and sign in again to refresh their ID token. Deploy both rulesets with the Firebase CLI (`firebase deploy --only firestore:rules,storage`). Firestore and Storage deny protected writes unless the token is verified and carries the admin claim. The Gallery, Team, Events, Opportunities, Testimonials, and Website Content management screens write to Firestore; uploaded images are stored in Storage and their public URLs are referenced by the site.
+After changing claims, the user must sign out and sign in again to refresh their ID token. Deploy both rulesets with the Firebase CLI (`firebase deploy --only firestore:rules,storage`). Firestore and Storage protected writes are limited to authenticated administrator accounts. The Gallery, Team, Events, Opportunities, Testimonials, and page-content settings write to Firestore; uploaded images are stored in Storage and their public URLs are referenced by the site.
+
+The Admin Portal uses the configured Firebase Storage bucket for gallery, event, and website-content images. These uploads require bucket-level CORS in addition to the Storage Rules. Team profile images are compressed in the browser to a JPEG/WebP Base64 data URL under 250 KiB and saved directly in the existing Firestore team-member document; this workflow does not call Firebase Storage. The scoped development/production origins, methods, and SDK response headers for other uploads are listed in `storage.cors.json`. If Storage reports that the default bucket does not exist, create/enable it first in **Firebase Console → Storage** for the existing project; then apply the CORS policy from a trusted Google Cloud CLI session:
+
+```powershell
+gcloud storage buckets update gs://techalfa-9b77c.firebasestorage.app --cors-file=storage.cors.json --project=techalfa-9b77c
+```
+
+Deploy Storage Rules separately with `firebase deploy --only storage`. CORS only permits browser requests from the listed origins; the Storage Rules still require an authenticated admin for mutations.
 
 The repository does not include the existing project's API key or App ID, and no local/deployment environment values are available here. The application reports the exact missing Firebase variables and leaves Firebase services disabled rather than initializing with placeholders. Live authentication, cloud CRUD, and uploads must be verified after setting the existing project's configuration and using an authorized Firebase account.
 

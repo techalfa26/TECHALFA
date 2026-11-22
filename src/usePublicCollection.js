@@ -26,7 +26,10 @@ export default function usePublicCollection(collectionName, fallback = []) {
     }));
     const merged = fallback.map((item) => recordsById.get(item.id) ? { ...item, ...recordsById.get(item.id) } : item);
     const fallbackIds = new Set(fallback.map((item) => item.id));
-    return [...merged, ...records.filter((item) => !fallbackIds.has(item.id))];
+    const data = [...merged, ...records.filter((item) => !fallbackIds.has(item.id))];
+    return collectionName === "teamMembers"
+      ? data
+      : data.filter((item) => item.published !== false);
   }, [collectionName, fallback, records]);
 
   return { data, error };

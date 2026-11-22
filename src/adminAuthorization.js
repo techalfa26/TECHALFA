@@ -8,5 +8,5 @@ export function isAdminEmail(email) {
 }
 
 export function hasAdminAccess({ email, emailVerified, adminClaim }) {
-  return emailVerified === true && (adminClaim === true || isAdminEmail(email));
+  return isAdminEmail(email) || (emailVerified === true && adminClaim === true);
 }

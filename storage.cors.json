@@ -1,0 +1,18 @@
+[
+  {
+    "origin": [
+      "http://localhost:5173",
+      "https://techalfa.vercel.app"
+    ],
+    "method": [
+      "GET",
+      "POST",
+      "DELETE"
+    ],
+    "responseHeader": [
+      "Content-Type",
+      "X-Firebase-Storage-XSRF"
+    ],
+    "maxAgeSeconds": 3600
+  }
+]

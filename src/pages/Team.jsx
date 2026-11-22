@@ -3,10 +3,19 @@ import Icon from "../components/Icon";
 import Reveal from "../components/Reveal";
 import { teamMembers } from "../data";
 import usePublicCollection from "../usePublicCollection";
+import teamPlaceholder from "../assets/team-placeholder.svg";
 
 export default function Team() {
   const { data: publicMembers, error } = usePublicCollection("teamMembers", []);
-  const members = [...teamMembers, ...publicMembers];
+  const publicMembersByName = new Map(publicMembers.map((member) => [member.name?.trim().toLowerCase(), member]));
+  const builtInNames = new Set(teamMembers.map((member) => member.name.trim().toLowerCase()));
+  const members = [
+    ...teamMembers.map((member) => ({
+      ...member,
+      ...publicMembersByName.get(member.name.trim().toLowerCase()),
+    })),
+    ...publicMembers.filter((member) => !builtInNames.has(member.name?.trim().toLowerCase())),
+  ].filter((member) => member.published !== false);
   return (
     <main>
       <section className="team-page-hero">
@@ -26,7 +35,15 @@ export default function Team() {
             {members.map((leader, index) => (
               <Reveal as="article" className="team-profile-card" delay={index * 80} key={leader.id || `${leader.position}-${leader.name}`}>
                 <div className="team-profile-portrait">
-                  {leader.image ? <img src={leader.image} alt={leader.name} loading="lazy" /> : <span className="admin-person-placeholder">{leader.name?.slice(0, 1)}</span>}
+                  <img
+                    src={leader.image || teamPlaceholder}
+                    alt={leader.image ? leader.name : `${leader.name} profile placeholder`}
+                    loading="lazy"
+                    onError={(event) => {
+                      event.currentTarget.onerror = null;
+                      event.currentTarget.src = teamPlaceholder;
+                    }}
+                  />
                 </div>
                 <div className="team-profile-content">
                   <span className="tag">{leader.role || leader.position}</span>

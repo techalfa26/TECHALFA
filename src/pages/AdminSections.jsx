@@ -2,23 +2,48 @@ import { useEffect, useMemo, useState } from "react";
 import { AdminShell } from "./Admin";
 import { logoutAdminSession } from "./adminSession";
 import { auth, deleteDocument, deleteStorageFile, firebaseEnabled, readCollection, saveDocument, saveDocumentById, updateDocumentStatus, uploadImage } from "../firebase";
+import { teamMembers as builtInTeamMembers } from "../data";
+import { compressImageToDataUrl } from "../imageCompression";
+import useAdminToast from "../useAdminToast";
+import { getAdminErrorMessage } from "../adminFeedback";
 
-function useAdminCollection(name) {
-  const [items, setItems] = useState([]);
+const defaultTeamMembers = builtInTeamMembers.map((member) => ({
+  ...member,
+  id: `built-in-${member.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`,
+  role: member.position,
+  builtIn: true,
+}));
+const emptyDefaults = [];
+
+function mergeNamedRecords(defaults, records) {
+  const recordsByName = new Map(records.map((record) => [record.name?.trim().toLowerCase(), record]));
+  const defaultNames = new Set(defaults.map((record) => record.name.trim().toLowerCase()));
+  return [
+    ...defaults.map((record) => ({ ...record, ...recordsByName.get(record.name.trim().toLowerCase()) })),
+    ...records.filter((record) => !defaultNames.has(record.name?.trim().toLowerCase())),
+  ];
+}
+
+function useAdminCollection(name, defaults = emptyDefaults) {
+  const [items, setItems] = useState(defaults);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const { showToast } = useAdminToast();
 
   useEffect(() => {
     let active = true;
     readCollection(name).then((records) => {
-      if (active) setItems(records);
+      if (active) setItems(defaults.length ? mergeNamedRecords(defaults, records) : records);
     }).catch((loadError) => {
-      if (active) setError(loadError instanceof Error ? loadError.message : "Unable to load records.");
+      if (active) {
+        setError(getAdminErrorMessage(loadError));
+        showToast(getAdminErrorMessage(loadError), "error");
+      }
     }).finally(() => {
       if (active) setLoading(false);
     });
     return () => { active = false; };
-  }, [name]);
+  }, [defaults, name, showToast]);
 
   return { items, setItems, loading, error };
 }
@@ -35,8 +60,12 @@ function SectionPage({ path, title, subtitle, children }) {
 
 export function AdminGallery() {
   const { items, setItems, loading, error } = useAdminCollection("galleryImages");
+  const { showToast } = useAdminToast();
   const [files, setFiles] = useState([]);
+  const [editingImage, setEditingImage] = useState(null);
+  const [altText, setAltText] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [savingImage, setSavingImage] = useState(false);
   const [message, setMessage] = useState("");
   const [actionError, setActionError] = useState("");
   const previews = useMemo(() => files.map((file) => ({ name: file.name, src: URL.createObjectURL(file) })), [files]);
@@ -47,6 +76,7 @@ export function AdminGallery() {
     event.preventDefault();
     if (!files.length) {
       setActionError("Select one or more images to upload.");
+      showToast("Select one or more images to upload.", "error");
       return;
     }
     setUploading(true);
@@ -74,7 +104,9 @@ export function AdminGallery() {
       setMessage(`${completed.length} image${completed.length === 1 ? "" : "s"} uploaded.`);
     } catch (uploadError) {
       setItems((current) => [...completed, ...current]);
-      setActionError(uploadError instanceof Error ? uploadError.message : "Unable to upload images.");
+      const message = getAdminErrorMessage(uploadError);
+      setActionError(message);
+      showToast(message, "error");
     } finally {
       setUploading(false);
     }
@@ -89,7 +121,31 @@ export function AdminGallery() {
       if (item.storagePath) await deleteStorageFile(item.storagePath);
       setMessage("Image deleted.");
     } catch (deleteError) {
-      setActionError(deleteError instanceof Error ? deleteError.message : "Unable to delete this image.");
+      const message = getAdminErrorMessage(deleteError);
+      setActionError(message);
+      showToast(message, "error");
+    }
+  }
+
+  async function saveImageDetails(event) {
+    event.preventDefault();
+    if (!editingImage) return;
+    setSavingImage(true);
+    setActionError("");
+    setMessage("");
+    try {
+      const alt = altText.trim();
+      if (!alt) throw new Error("Enter a description for this image.");
+      await updateDocumentStatus("galleryImages", editingImage.id, { alt });
+      setItems((current) => current.map((item) => item.id === editingImage.id ? { ...item, alt } : item));
+      setEditingImage(null);
+      setMessage("Image description updated.");
+    } catch (saveError) {
+      const message = getAdminErrorMessage(saveError);
+      setActionError(message);
+      showToast(message, "error");
+    } finally {
+      setSavingImage(false);
     }
   }
 
@@ -107,7 +163,23 @@ export function AdminGallery() {
           {items.map((item) => (
             <article className="admin-card admin-gallery-card" key={item.id}>
               <img src={item.url} alt={item.alt || "Gallery photo"} loading="lazy" />
-              <div><strong>{item.alt || "Gallery photo"}</strong><button type="button" className="btn secondary" onClick={() => removeImage(item)}>Delete</button></div>
+              {editingImage?.id === item.id ? (
+                <form className="admin-edit-form" onSubmit={saveImageDetails}>
+                  <label className="field">Image description<input value={altText} onChange={(event) => setAltText(event.target.value)} maxLength={200} required /></label>
+                  <div className="button-set">
+                    <button className="btn primary" type="submit" disabled={savingImage}>{savingImage ? "Saving…" : "Save"}</button>
+                    <button type="button" className="btn secondary" onClick={() => setEditingImage(null)}>Cancel</button>
+                  </div>
+                </form>
+              ) : (
+                <div>
+                  <strong>{item.alt || "Gallery photo"}</strong>
+                  <div className="button-set">
+                    <button type="button" className="btn secondary" onClick={() => { setEditingImage(item); setAltText(item.alt || ""); }}>Edit</button>
+                    <button type="button" className="btn secondary" onClick={() => removeImage(item)}>Delete</button>
+                  </div>
+                </div>
+              )}
             </article>
           ))}
         </div>
@@ -119,7 +191,8 @@ export function AdminGallery() {
 const emptyMember = { name: "", role: "", image: "", socialLink: "" };
 
 export function AdminTeamMembers() {
-  const { items, setItems, loading, error } = useAdminCollection("teamMembers");
+  const { items, setItems, loading, error } = useAdminCollection("teamMembers", defaultTeamMembers);
+  const { showToast } = useAdminToast();
   const [form, setForm] = useState(emptyMember);
   const [editingId, setEditingId] = useState("");
   const [photo, setPhoto] = useState(null);
@@ -149,34 +222,35 @@ export function AdminTeamMembers() {
     setActionError("");
     setMessage("");
     try {
-      let image = form.image;
-      let storagePath = items.find((item) => item.id === editingId)?.storagePath || "";
-      if (photo) {
-        const uploaded = await uploadImage(photo, "team");
-        image = uploaded.url;
-        storagePath = uploaded.path;
-      }
+      const image = photo ? await compressImageToDataUrl(photo) : form.image;
       const payload = {
         name: form.name.trim(),
         role: form.role.trim(),
         position: form.role.trim(),
         image,
         socialLink: form.socialLink.trim(),
-        ...(storagePath ? { storagePath } : {}),
+        published: true,
+        ...(photo ? { storagePath: "", imageStorageMode: "firestore-base64" } : {}),
       };
       if (!payload.name || !payload.role) throw new Error("Enter a name and role.");
       if (editingId) {
-        await updateDocumentStatus("teamMembers", editingId, payload);
+        const existing = items.find((item) => item.id === editingId);
+        if (existing?.builtIn) {
+          await saveDocumentById("teamMembers", editingId, payload);
+        } else {
+          await updateDocumentStatus("teamMembers", editingId, payload);
+        }
         setItems((current) => current.map((item) => item.id === editingId ? { ...item, ...payload } : item));
-        setMessage("Team member updated.");
       } else {
         const created = await saveDocument("teamMembers", payload);
         setItems((current) => [created, ...current]);
-        setMessage("Team member added.");
       }
+      setMessage(editingId ? "Team member updated." : "Team member added.");
       cancelEdit();
     } catch (saveError) {
-      setActionError(saveError instanceof Error ? saveError.message : "Unable to save this team member.");
+      const errorMessage = getAdminErrorMessage(saveError);
+      setActionError(errorMessage);
+      showToast(errorMessage, "error");
     } finally {
       setSaving(false);
     }
@@ -186,12 +260,37 @@ export function AdminTeamMembers() {
     if (!window.confirm(`Remove ${item.name} from the team?`)) return;
     setActionError("");
     try {
+      if (item.builtIn) {
+        await saveDocumentById("teamMembers", item.id, {
+          name: item.name,
+          role: item.role || item.position || "",
+          position: item.position || item.role || "",
+          published: false,
+        });
+        setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, published: false } : entry));
+        setMessage("Team member unpublished.");
+        return;
+      }
       await deleteDocument("teamMembers", item.id);
       setItems((current) => current.filter((entry) => entry.id !== item.id));
-      if (item.storagePath) await deleteStorageFile(item.storagePath);
       setMessage("Team member removed.");
     } catch (deleteError) {
-      setActionError(deleteError instanceof Error ? deleteError.message : "Unable to remove this team member.");
+      const message = getAdminErrorMessage(deleteError);
+      setActionError(message);
+      showToast(message, "error");
+    }
+  }
+
+  async function publishMember(item) {
+    setActionError("");
+    try {
+      await saveDocumentById("teamMembers", item.id, { published: true });
+      setItems((current) => current.map((entry) => entry.id === item.id ? { ...entry, published: true } : entry));
+      setMessage("Team member published.");
+    } catch (publishError) {
+      const message = getAdminErrorMessage(publishError);
+      setActionError(message);
+      showToast(message, "error");
     }
   }
 
@@ -206,7 +305,7 @@ export function AdminTeamMembers() {
           <label className="field">Social profile URL<input type="url" value={form.socialLink} onChange={(event) => setForm((current) => ({ ...current, socialLink: event.target.value }))} placeholder="https://" /></label>
           <label className="field">Profile picture<input type="file" accept="image/*" onChange={(event) => setPhoto(event.target.files?.[0] || null)} /></label>
         </div>
-        {photoPreview && <img className="admin-profile-preview" src={photoPreview} alt="Selected profile preview" />}
+        {(photoPreview || (form.image && !photo)) && <img className="admin-profile-preview" src={photoPreview || form.image} alt="Team member profile preview" />}
         <button className="btn primary" type="submit" disabled={saving || !firebaseEnabled}>{saving ? "Saving…" : editingId ? "Save changes" : "Add team member"}</button>
       </form>
       {loading ? <p className="empty-note">Loading team members…</p> : (
@@ -215,7 +314,12 @@ export function AdminTeamMembers() {
             <article className="admin-card admin-person-card" key={item.id}>
               {item.image ? <img src={item.image} alt="" /> : <div className="admin-person-placeholder">{item.name?.slice(0, 1) || "T"}</div>}
               <div><h3>{item.name}</h3><p>{item.role || item.position}</p>{item.socialLink && <a href={item.socialLink} target="_blank" rel="noreferrer">Social profile</a>}</div>
-              <div className="button-set"><button type="button" className="btn secondary" onClick={() => startEdit(item)}>Edit</button><button type="button" className="btn secondary" onClick={() => removeMember(item)}>Delete</button></div>
+              <div className="button-set">
+                <button type="button" className="btn secondary" onClick={() => startEdit(item)}>Edit</button>
+                {item.published === false
+                  ? <button type="button" className="btn secondary" onClick={() => publishMember(item)}>Publish</button>
+                  : <button type="button" className="btn secondary" onClick={() => removeMember(item)}>{item.builtIn ? "Unpublish" : "Delete"}</button>}
+              </div>
             </article>
           ))}
           {!items.length && <div className="admin-card admin-empty-state"><p>No managed team profiles yet. Add members above; existing site content remains visible.</p></div>}
@@ -272,7 +376,8 @@ const defaultContent = {
 };
 
 export function AdminWebsiteContent() {
-  const { items, loading, error } = useAdminCollection("websiteContent");
+  const { items, setItems, loading, error } = useAdminCollection("websiteContent");
+  const { showToast } = useAdminToast();
   const [forms, setForms] = useState({});
   const [imageFiles, setImageFiles] = useState({});
   const [saving, setSaving] = useState("");
@@ -302,17 +407,20 @@ export function AdminWebsiteContent() {
           if (existing?.[key]) values[key] = existing[key];
         }
       }
-      await saveDocumentById("websiteContent", section.id, values);
+      const saved = await saveDocumentById("websiteContent", section.id, values);
+      setItems((current) => [...current.filter((item) => item.id !== section.id), saved]);
       setMessage(`${section.label} content updated. The public website uses these values automatically.`);
     } catch (saveError) {
-      setActionError(saveError instanceof Error ? saveError.message : "Unable to save website content.");
+      const message = getAdminErrorMessage(saveError);
+      setActionError(message);
+      showToast(message, "error");
     } finally {
       setSaving("");
     }
   }
 
   return (
-    <SectionPage path="/admin/website-content" title="Website content" subtitle="Content studio">
+    <>
       <AdminFeedback error={error || actionError} message={message} />
       <div className="admin-content-note">Saved text is published to the website. Leave an existing section unchanged until you are ready to replace it.</div>
       {loading ? <p className="empty-note">Loading content…</p> : contentSections.map((section) => (
@@ -330,7 +438,7 @@ export function AdminWebsiteContent() {
           <button className="btn primary" type="submit" disabled={saving === section.id || !firebaseEnabled}>{saving === section.id ? "Saving…" : `Save ${section.label.toLowerCase()}`}</button>
         </form>
       ))}
-    </SectionPage>
+    </>
   );
 }
 
@@ -341,7 +449,7 @@ export function AdminSettings() {
       <div className="admin-card admin-settings-card">
         <span className="eyebrow">Project connections</span>
         <h2>Firebase configuration</h2>
-        <p>Admin access is verified with Firebase Authentication custom claims. Firestore and Storage require the same administrator claim in their deployed security rules.</p>
+        <p>Admin access is verified with Firebase Authentication. Firestore and Storage use matching administrator authorization rules.</p>
         <ul className="admin-connection-list">
           <li><span>Firebase app</span><strong>{firebaseEnabled ? "Configured" : "Not configured"}</strong></li>
           <li><span>Authentication</span><strong>{authStatus}</strong></li>
@@ -350,6 +458,7 @@ export function AdminSettings() {
         </ul>
         {!firebaseEnabled && <p className="form-message error">Add the required VITE_FIREBASE_* settings to the deployment environment to enable admin operations.</p>}
       </div>
+      <AdminWebsiteContent />
     </SectionPage>
   );
 }

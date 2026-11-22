@@ -1,4 +1,5 @@
 import { firebaseEnabled, signOutAdmin } from "../firebase";
+import { dispatchAdminFeedback, getAdminErrorMessage } from "../adminFeedback";
 
 const adminSessionKey = "techalfa-admin-session";
 
@@ -6,7 +7,8 @@ export async function logoutAdminSession() {
   try {
     if (firebaseEnabled) await signOutAdmin();
   } catch (error) {
-    window.alert(error instanceof Error ? error.message : "Unable to sign out cleanly.");
+    dispatchAdminFeedback({ phase: "result", message: getAdminErrorMessage(error), type: "error" });
+    return;
   }
 
   if (typeof window !== "undefined") {
