@@ -11,29 +11,15 @@ npm install
 npm run dev
 ```
 
-## Firebase and admin portal
+## Firebase public content
 
-The admin portal uses Firebase Authentication (Email/Password), Firestore, and Firebase Storage. The existing project's Realtime Database is also initialized and exported for shared use; current website data operations use Firestore. Copy `.env.example` to `.env.local` in the repository root, then replace the Firebase placeholders with the existing project's Web App configuration from **Firebase Console → Project settings → Your apps → Web app → SDK setup and configuration**. The app requires `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_DATABASE_URL`, `VITE_FIREBASE_STORAGE_BUCKET`, `VITE_FIREBASE_MESSAGING_SENDER_ID`, and `VITE_FIREBASE_APP_ID`.
+The public website uses Firebase Firestore to read published events, opportunities, team profiles, gallery images, homepage content, and approved student reviews. Public Join, Contact, and review submissions are also archived in Firestore after the email service accepts them. No Firebase Authentication, Realtime Database, or Storage client is initialized by the website.
 
-Vite reads `.env.local` when the dev server starts and embeds `VITE_*` values into the frontend during `npm run build`; changing values requires restarting the dev server or rebuilding and redeploying `dist`. For production, configure the same variables in the deployment provider's environment settings for every environment that runs the build (for Vercel, **Project → Settings → Environment Variables**), then redeploy. `.env.local` is ignored by Git. Firebase web app configuration is client configuration, not an admin credential; never put service-account keys or other private server credentials in `VITE_*` variables or browser code. Enable Email/Password sign-in, create Firestore and Storage, and enable Firebase Authentication email-enumeration protection.
+Copy `.env.example` to `.env.local` in the repository root and set `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_PROJECT_ID`, and `VITE_FIREBASE_APP_ID` from the existing project's Web App configuration in **Firebase Console → Project settings → Your apps → Web app**. Vite reads `.env.local` when the dev server starts and embeds `VITE_*` values into the frontend during `npm run build`; changing values requires restarting the dev server or rebuilding and redeploying `dist`. `.env.local` is ignored by Git. Firebase web app configuration is client configuration, not an admin credential; never put service-account keys or other private server credentials in `VITE_*` variables or browser code.
 
-Admin access is granted to the configured administrator email addresses after Firebase Authentication, or to other accounts with the verified Firebase ID-token custom claim `admin: true`. Email comparisons are normalized, and no password is embedded in the site. Grant or remove the claim from a trusted environment using the Firebase Admin SDK and a Firebase Auth UID:
+The checked-in Firestore rules allow public reads for the website's published content, approved-review reads, and limited public form submissions. They do not allow authenticated admin writes or public content-management writes. The Storage rules keep existing files publicly readable and deny client mutations. These files do not change the live Firebase project unless you explicitly deploy them; no Firebase project, collection, account, or stored file is deleted by this repository change. Deploy the updated rules only if you intend to apply these access changes to the existing project.
 
-```js
-await getAuth().setCustomUserClaims(uid, { admin: true });
-```
-
-After changing claims, the user must sign out and sign in again to refresh their ID token. Deploy both rulesets with the Firebase CLI (`firebase deploy --only firestore:rules,storage`). Firestore and Storage protected writes are limited to authenticated administrator accounts. The Gallery, Team, Events, Opportunities, Testimonials, and page-content settings write to Firestore; uploaded images are stored in Storage and their public URLs are referenced by the site.
-
-The Admin Portal uses the configured Firebase Storage bucket for gallery, event, and website-content images. These uploads require bucket-level CORS in addition to the Storage Rules. Team profile images are compressed in the browser to a JPEG/WebP Base64 data URL under 250 KiB and saved directly in the existing Firestore team-member document; this workflow does not call Firebase Storage. The scoped development/production origins, methods, and SDK response headers for other uploads are listed in `storage.cors.json`. If Storage reports that the default bucket does not exist, create/enable it first in **Firebase Console → Storage** for the existing project; then apply the CORS policy from a trusted Google Cloud CLI session:
-
-```powershell
-gcloud storage buckets update gs://techalfa-9b77c.firebasestorage.app --cors-file=storage.cors.json --project=techalfa-9b77c
-```
-
-Deploy Storage Rules separately with `firebase deploy --only storage`. CORS only permits browser requests from the listed origins; the Storage Rules still require an authenticated admin for mutations.
-
-The repository does not include the existing project's API key or App ID, and no local/deployment environment values are available here. The application reports the exact missing Firebase variables and leaves Firebase services disabled rather than initializing with placeholders. Live authentication, cloud CRUD, and uploads must be verified after setting the existing project's configuration and using an authorized Firebase account.
+If the required public Firestore configuration is missing, live content is disabled and the site falls back to its bundled content. The public forms continue to use FormSubmit independently of Firestore.
 
 The website's Join Community, Contact Us, and Add Review forms submit to FormSubmit's AJAX endpoint for `techalfa2026@gmail.com`. FormSubmit requires the recipient to verify the initial activation email before submissions can be delivered. Until that is done, submissions may fail and the site will show the service's response rather than claiming delivery.
 
@@ -43,7 +29,7 @@ Forms validate required fields, disable repeat submission while sending, include
 
 FormSubmit handles website forms; no email API key or SMTP credential is included in frontend code. FormSubmit is an external service, and its initial recipient-verification step must be completed manually. The app does not clear a form or display a success state when the service reports an error.
 
-The repository also retains a standalone Node registration API at `server/index.js` with SMTP configuration in `.env.example`. The current website forms do not call that API. Its existing tests can be run with `npm run test:api`.
+The repository also retains a standalone Node registration API at `server/index.js` with SMTP configuration in `.env.example`. The current website forms do not call that API. Its tests can be run with `npm run test:api`.
 
 ## Build, tests, and deployment
 
@@ -53,7 +39,7 @@ npm run lint
 npm run test:api
 ```
 
-Deploy the Vite `dist` directory as the static frontend. FormSubmit handles form email delivery from the browser. The retained optional API can be deployed separately if required; configure its SMTP credentials only in the server environment and never in frontend/Vite variables.
+Deploy the Vite `dist` directory as the static frontend. FormSubmit handles form email delivery from the browser. The optional registration API can be deployed separately if required; configure its SMTP credentials only in the server environment and never in frontend/Vite variables.
 
 ## Search engine indexing
 

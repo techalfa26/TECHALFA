@@ -75,9 +75,6 @@ export default function Navbar() {
           <button className="theme-toggle" type="button" aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} aria-pressed={theme === "dark"} onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}>
             <Icon name={theme === "dark" ? "sun" : "moon"} />
           </button>
-          <Link className="btn secondary nav-admin" to="/admin/login" onClick={() => setMenuPath(null)}>
-            Admin Login
-          </Link>
           <Link className="btn primary nav-join" to="/join" onClick={() => setMenuPath(null)}>
             Join Community <Icon name="arrow" />
           </Link>
