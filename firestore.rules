@@ -1,6 +1,16 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && ((request.auth.token.get('email_verified', false) == true
+            && request.auth.token.get('admin', false) == true)
+          || request.auth.token.get('email', '').trim().lower() in [
+            'techalfaadmin@gmail.com',
+            'lekh@gmail.com'
+          ]);
+    }
+
     function isReviewApproved() {
       return resource != null && resource.data.status in ['approved', 'Approved'];
     }
@@ -9,39 +19,59 @@ service cloud.firestore {
       allow create: if request.resource.data.fullName is string
         && request.resource.data.email is string
         && request.resource.data.phone is string;
+      allow read, update, delete: if isAdmin();
     }
 
     match /contactMessages/{document} {
       allow create: if request.resource.data.name is string
         && request.resource.data.email is string
         && request.resource.data.message is string;
+      allow read, update, delete: if isAdmin();
     }
 
     match /studentReviews/{document} {
-      allow create: if request.resource.data.name is string
-        && request.resource.data.review is string
-        && request.resource.data.status == 'pending';
-      allow read: if isReviewApproved();
+      allow create: if isAdmin()
+        || (request.resource.data.name is string
+          && request.resource.data.review is string
+          && request.resource.data.status == 'pending');
+      allow read: if isAdmin() || isReviewApproved();
+      allow update, delete: if isAdmin();
     }
 
     match /opportunities/{document} {
       allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /opportunityApplications/{document} {
+      allow create: if request.resource.data.applicantName is string
+        && request.resource.data.email is string
+        && request.resource.data.opportunityTitle is string;
+      allow read, update, delete: if isAdmin();
+    }
+
+    match /teams/{document} {
+      allow read, write: if isAdmin();
     }
 
     match /events/{document} {
       allow read: if true;
+      allow create, update, delete: if isAdmin();
     }
 
     match /galleryImages/{document} {
       allow read: if true;
+      allow create, update, delete: if isAdmin();
     }
 
     match /teamMembers/{document} {
       allow read: if true;
+      allow create, update, delete: if isAdmin();
     }
 
     match /websiteContent/{document} {
       allow read: if true;
+      allow create, update, delete: if isAdmin();
     }
   }
 }

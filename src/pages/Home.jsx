@@ -7,7 +7,7 @@ import Reveal from "../components/Reveal";
 import { communityLeaders, communityPartners, events, homeAboutImage, homeActivities, brandLogo, whyJoinLogo } from "../data";
 import { submitForm } from "../forms";
 import usePublicCollection from "../usePublicCollection";
-import { firebaseEnabled, savePublicSubmission } from "../firebase";
+import { firebaseEnabled, saveDocument } from "../firebase";
 
 const emptyReview = { name: "", organization: "", review: "", rating: "", website: "" };
 
@@ -108,7 +108,7 @@ export default function Home() {
       let archiveError = "";
       if (firebaseEnabled) {
         try {
-          savedReview = await savePublicSubmission("studentReviews", pending);
+          savedReview = await saveDocument("studentReviews", pending);
         } catch (error) {
           archiveError = error instanceof Error ? error.message : "The review could not be saved for moderation.";
         }

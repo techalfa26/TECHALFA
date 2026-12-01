@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Icon from "../components/Icon";
-import { firebaseEnabled, savePublicSubmission } from "../firebase";
+import { firebaseEnabled, saveDocument } from "../firebase";
 import { submitForm } from "../forms";
 
 const emptyForm = { name: "", email: "", subject: "", message: "", website: "" };
@@ -47,17 +47,17 @@ export default function Contact() {
       let archiveError = "";
       if (firebaseEnabled) {
         try {
-          await savePublicSubmission("contactMessages", payload);
+        await saveDocument("contactMessages", payload);
         } catch (error) {
-          archiveError = error instanceof Error ? error.message : "The message could not be saved to the TechAlfa inbox.";
+          archiveError = error instanceof Error ? error.message : "The message could not be saved to the admin inbox.";
         }
       }
       setState("success");
       setMessage(archiveError
-        ? `Your message was emailed, but could not be added to the TechAlfa inbox: ${archiveError}`
+        ? `Your message was emailed, but could not be added to the admin inbox: ${archiveError}`
         : firebaseEnabled
           ? "Your message was sent and added to the TechAlfa inbox. Thank you for contacting us."
-          : "Your message was emailed successfully. It could not be saved to the TechAlfa inbox because Firebase is not configured.");
+          : "Your message was emailed successfully. It could not be saved to the admin inbox because Firebase is not configured.");
       setForm(emptyForm);
     } catch (error) {
       setState("error");

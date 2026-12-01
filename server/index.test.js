@@ -106,9 +106,50 @@ test("rejects honeypot submissions and limits repeated requests", async () => {
   assert.equal(limited.status, 429);
 });
 
-test("admin API paths are no longer available", async () => {
-  for (const path of ["/api/admin/session", "/api/admin/overview"]) {
-    const response = await fetch(`${baseUrl}${path}`);
-    assert.equal(response.status, 404);
+test("creates admin sessions for allowlisted accounts and verified admin claims", async () => {
+  const tokens = {
+    firstAdmin: { admin: false, email_verified: true, email: "techalfaadmin@gmail.com" },
+    secondAdmin: { admin: false, email_verified: false, email: " LEKH@gmail.com " },
+    claimedAdmin: { admin: true, email_verified: true, email: "claimed@example.com" },
+    other: { admin: false, email_verified: true, email: "other@example.com" },
+    unverifiedOther: { admin: false, email_verified: false, email: "other@example.com" },
+  };
+  const authServer = createAppServer({
+    env: { VITE_FIREBASE_PROJECT_ID: "techalfa-test" },
+    verifyFirebaseToken: async (token) => tokens[token],
+  });
+  await new Promise((resolve) => authServer.listen(0, "127.0.0.1", resolve));
+  const authUrl = `http://127.0.0.1:${authServer.address().port}/api/admin/session`;
+
+  try {
+    const denied = await fetch(authUrl);
+    assert.equal(denied.status, 401);
+
+    for (const token of ["other", "unverifiedOther"]) {
+      const unauthorized = await fetch(authUrl, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      assert.equal(unauthorized.status, 403);
+    }
+
+    for (const token of ["firstAdmin", "secondAdmin", "claimedAdmin"]) {
+      const signedIn = await fetch(authUrl, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const payload = await signedIn.json();
+      const cookie = signedIn.headers.get("set-cookie");
+      assert.equal(signedIn.status, 200);
+      assert.equal(payload.authenticated, true);
+      assert.match(cookie, /HttpOnly/);
+      assert.equal("email" in payload, false);
+
+      const verifiedSession = await fetch(authUrl, { headers: { Cookie: cookie.split(";")[0] } });
+      assert.equal(verifiedSession.status, 200);
+      assert.equal((await verifiedSession.json()).authenticated, true);
+    }
+  } finally {
+    await new Promise((resolve, reject) => authServer.close((error) => error ? reject(error) : resolve()));
   }
 });
