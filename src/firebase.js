@@ -152,6 +152,36 @@ export async function saveDocument(collectionName, payload) {
   }, "Changes saved successfully.");
 }
 
+export async function submitStudentReview(review) {
+  if (!db) {
+    throw new Error("Reviews are temporarily unavailable because Firebase is not configured. Please try again later.");
+  }
+
+  const name = typeof review.name === "string" ? review.name.trim() : "";
+  const college = typeof review.college === "string" ? review.college.trim() : "";
+  const content = typeof review.review === "string" ? review.review.trim() : "";
+  const rating = String(review.rating ?? "");
+
+  if (!name || name.length > 100) throw new Error("Enter your name using 1 to 100 characters.");
+  if (!college || college.length > 150) throw new Error("Enter your college or organization using 1 to 150 characters.");
+  if (content.length < 10 || content.length > 1000) throw new Error("Your review must be between 10 and 1,000 characters.");
+  if (!["1", "2", "3", "4", "5"].includes(rating)) throw new Error("Choose a rating from 1 to 5.");
+
+  const timestamp = serverTimestamp();
+  const created = await addDoc(collection(db, "studentReviews"), {
+    name,
+    college,
+    review: content,
+    rating,
+    initials: name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase(),
+    status: "pending",
+    createdAt: timestamp,
+    submittedAt: timestamp,
+    updatedAt: timestamp,
+  });
+  return created.id;
+}
+
 export async function saveDocumentById(collectionName, id, payload) {
   return runAdminOperation("Saving changes…", async () => {
     if (!db) throw new Error("Firestore is not configured. Add the VITE_FIREBASE_* environment values.");
@@ -200,7 +230,7 @@ export function watchCollection(collectionName, onData, onError) {
     return () => undefined;
   }
   const source = collectionName === "studentReviews"
-    ? query(collection(db, collectionName), where("status", "in", ["approved", "Approved"]))
+    ? query(collection(db, collectionName), where("status", "==", "approved"))
     : collection(db, collectionName);
   return onSnapshot(source, (snapshot) => {
     const records = snapshot.docs.map((document) => ({ ...document.data(), id: document.id }));

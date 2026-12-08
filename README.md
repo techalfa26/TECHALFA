@@ -17,7 +17,7 @@ The admin portal uses Firebase Authentication (Email/Password), Firestore, and F
 
 Vite reads `.env.local` when the dev server starts and embeds `VITE_*` values into the frontend during `npm run build`; changing values requires restarting the dev server or rebuilding and redeploying `dist`. For production, configure the same variables in the deployment provider's environment settings for every environment that runs the build (for Vercel, **Project → Settings → Environment Variables**), then redeploy. `.env.local` is ignored by Git. Firebase web app configuration is client configuration, not an admin credential; never put service-account keys or other private server credentials in `VITE_*` variables or browser code. Enable Email/Password sign-in, create Firestore and Storage, and enable Firebase Authentication email-enumeration protection.
 
-Admin access is granted to the configured administrator email addresses after Firebase Authentication, or to other accounts with the verified Firebase ID-token custom claim `admin: true`. Email comparisons are normalized, and no password is embedded in the site. Grant or remove the claim from a trusted environment using the Firebase Admin SDK and a Firebase Auth UID:
+Admin access is granted to the configured administrator email addresses, or to other accounts with a verified email and the Firebase ID-token custom claim `admin: true`. Email comparisons are normalized in the application; Firebase Security Rules compare the Firebase email claim case-insensitively. No password is embedded in the site. Grant or remove the claim from a trusted environment using the Firebase Admin SDK and a Firebase Auth UID:
 
 ```js
 await getAuth().setCustomUserClaims(uid, { admin: true });
@@ -35,13 +35,13 @@ Deploy Storage Rules separately with `firebase deploy --only storage`. CORS only
 
 The repository does not include the existing project's API key or App ID, and no local/deployment environment values are available here. The application reports the exact missing Firebase variables and leaves Firebase services disabled rather than initializing with placeholders. Live authentication, cloud CRUD, and uploads must be verified after setting the existing project's configuration and using an authorized Firebase account.
 
-The website's Join Community, Contact Us, and Add Review forms submit to FormSubmit's AJAX endpoint for `techalfa2026@gmail.com`. FormSubmit requires the recipient to verify the initial activation email before submissions can be delivered. Until that is done, submissions may fail and the site will show the service's response rather than claiming delivery.
+The website's Join Community and Contact Us forms submit to FormSubmit's AJAX endpoint for `techalfa2026@gmail.com`. FormSubmit requires the recipient to verify the initial activation email before submissions can be delivered. Until that is done, submissions may fail and the site will show the service's response rather than claiming delivery.
 
-Forms validate required fields, disable repeat submission while sending, include a honeypot, and only show success after FormSubmit confirms acceptance. Student reviews are emailed for moderation, displayed as pending, and saved in browser local storage; sample review drafts remain clearly labeled as unapproved and are not represented as genuine published testimonials.
+The Student Review form writes directly to the existing Firestore `studentReviews` collection with a server timestamp and `status: "pending"`. Firestore Rules allow public creation only with the approved review fields and pending status; only authorized admins can read the moderation queue or approve/reject a review. The public homepage subscribes to documents whose status is exactly `approved`.
 
 ## Email delivery
 
-FormSubmit handles website forms; no email API key or SMTP credential is included in frontend code. FormSubmit is an external service, and its initial recipient-verification step must be completed manually. The app does not clear a form or display a success state when the service reports an error.
+FormSubmit handles the Join Community and Contact Us forms; no email API key or SMTP credential is included in frontend code. FormSubmit is an external service, and its initial recipient-verification step must be completed manually. The app does not clear a form or display a success state when the service reports an error.
 
 The repository also retains a standalone Node registration API at `server/index.js` with SMTP configuration in `.env.example`. The current website forms do not call that API. Its existing tests can be run with `npm run test:api`.
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, NavLink, useNavigate } from "react-router-dom";
-import { deleteDocument, deleteStorageFile, firebaseConfigurationError, firebaseEnabled, isAuthorizedAdmin, readCollection, saveDocument, saveDocumentById, sendAdminPasswordReset, signInAdmin, signOutAdmin, updateDocumentStatus, uploadImage, watchAuthState } from "../firebase";
+import { deleteDocument, deleteStorageFile, firebaseConfigurationError, firebaseEnabled, formatDisplayDate, isAuthorizedAdmin, readCollection, saveDocument, saveDocumentById, sendAdminPasswordReset, signInAdmin, signOutAdmin, updateDocumentStatus, uploadImage, watchAuthState } from "../firebase";
 import { isAdminEmail } from "../adminAuthorization";
 import { getAdminSignInErrorMessage } from "../adminAuthErrors";
 import { dispatchAdminFeedback, getAdminErrorMessage } from "../adminFeedback";
@@ -647,6 +647,7 @@ export function AdminStudentReviews() {
     setSaving(true);
     setActionError("");
     let uploadedPath = "";
+    let saved = false;
     try {
       let image = editingReview?.image || "";
       let imageStoragePath = editingReview?.imageStoragePath || "";
@@ -669,17 +670,19 @@ export function AdminStudentReviews() {
       if (!payload.name || !payload.review) throw new Error("Enter the student name and experience.");
       if (editingReview) {
         await updateDocumentStatus("studentReviews", editingReview.id, payload);
+        saved = true;
         setReviews((current) => current.map((item) => item.id === editingReview.id ? { ...item, ...payload } : item));
         if (photo && editingReview.imageStoragePath) await deleteStorageFile(editingReview.imageStoragePath);
       } else {
         const created = await saveDocument("studentReviews", payload);
+        saved = true;
         setReviews((current) => [created, ...current]);
       }
       resetReviewForm();
     } catch (error) {
       reportAdminError(error);
       let cleanupMessage = "";
-      if (uploadedPath && !editingReview) {
+      if (uploadedPath && !saved) {
         try {
           await deleteStorageFile(uploadedPath);
         } catch {
@@ -700,7 +703,7 @@ export function AdminStudentReviews() {
       currentPath="/admin/student-reviews"
       data={reviews}
       statuses={[{ value: "all", label: "All" }, { value: "pending", label: "Pending" }, { value: "approved", label: "Approved" }, { value: "rejected", label: "Rejected" }]}
-      searchFields={(item) => [item.name, item.college, item.review, item.status || "pending"]}
+      searchFields={(item) => [item.name, item.college, item.role, item.review, item.status || "pending"]}
       defaultStatus="all"
       emptyText={loading ? "Loading reviews…" : "No reviews found."}
       loadError={loadError}
@@ -724,15 +727,23 @@ export function AdminStudentReviews() {
         <div className="admin-record" key={item.id}>
           <div>
             <strong>{item.name}</strong>
-            <small>{item.college}</small>
-            <small>{item.review}</small>
+            {item.college && <small>{item.college}</small>}
+            {item.role && <small>{item.role}</small>}
+            {item.rating && <small>Rating: {item.rating} / 5</small>}
+            <small>Submitted: {formatDisplayDate(item.createdAt ?? item.submittedAt)}</small>
+            <details>
+              <summary>Open full review</summary>
+              <p>{item.review}</p>
+            </details>
           </div>
           <div className="admin-record-meta">
             <span className={`status-badge ${item.status || "pending"}`}>{item.status || "pending"}</span>
             <div className="button-set">
-            <button type="button" className="btn secondary" onClick={() => editReview(item)}>Edit</button>
-              <button type="button" className="btn secondary" onClick={() => onStatusChange(item.id, "approved")}>Approve</button>
-              <button type="button" className="btn secondary" onClick={() => onStatusChange(item.id, "rejected")}>Reject</button>
+              <button type="button" className="btn secondary" onClick={() => editReview(item)}>Edit</button>
+              {(item.status || "pending") === "pending" && <>
+                <button type="button" className="btn secondary" onClick={() => onStatusChange(item.id, "approved")}>Approve</button>
+                <button type="button" className="btn secondary" onClick={() => onStatusChange(item.id, "rejected")}>Reject</button>
+              </>}
               <button type="button" className="btn secondary" onClick={() => onDelete(item.id)}>Delete</button>
             </div>
           </div>

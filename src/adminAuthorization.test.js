@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { hasAdminAccess, isAdminEmail } from "./adminAuthorization.js";
 
-test("allows either configured admin after Firebase authentication regardless of email verification", () => {
+test("allows configured admin emails with or without email verification", () => {
   assert.equal(hasAdminAccess({ email: "techalfaadmin@gmail.com", emailVerified: true }), true);
   assert.equal(hasAdminAccess({ email: "lekh@gmail.com", emailVerified: true }), true);
   assert.equal(hasAdminAccess({ email: "TECHALFAADMIN@gmail.com", emailVerified: true }), true);
@@ -15,6 +15,7 @@ test("keeps unauthorized accounts blocked unless they have the existing admin cl
   assert.equal(hasAdminAccess({ email: "other@example.com", emailVerified: false, adminClaim: true }), false);
   assert.equal(hasAdminAccess({ email: "other@example.com", emailVerified: true, adminClaim: true }), true);
   assert.equal(hasAdminAccess({ email: "other@example.com", emailVerified: false }), false);
+  assert.equal(hasAdminAccess({ email: "lekh+other@gmail.com", emailVerified: true }), false);
 });
 
 test("identifies allowlisted addresses for UI redaction", () => {

@@ -5,57 +5,16 @@ import EventCard from "../components/EventCard";
 import ParticleMorph from "../components/ParticleMorph";
 import Reveal from "../components/Reveal";
 import { communityLeaders, communityPartners, events, homeAboutImage, homeActivities, brandLogo, whyJoinLogo } from "../data";
-import { submitForm } from "../forms";
 import usePublicCollection from "../usePublicCollection";
-import { firebaseEnabled, saveDocument } from "../firebase";
+import { firebaseConfigurationError, firebaseEnabled, submitStudentReview } from "../firebase";
 
 const emptyReview = { name: "", organization: "", review: "", rating: "", website: "" };
-
-function getSavedReviews() {
-  if (typeof window === "undefined") return [];
-
-  let stored;
-  try {
-    stored = JSON.parse(window.localStorage.getItem("techalfa-pending-reviews") || "[]");
-  } catch {
-    return [];
-  }
-  if (!Array.isArray(stored)) return [];
-
-  const reviews = stored
-    .filter((item) => item && typeof item === "object" && item.status !== "sample")
-    .map((item) => {
-      const name = [item.name, item.studentName, item.userName]
-        .find((value) => typeof value === "string" && value.trim())
-        ?.trim() || "Community member";
-      const initials = typeof item.initials === "string" && item.initials
-        ? item.initials
-        : name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
-      return {
-        ...item,
-        name,
-        college: item.college || item.organization || "",
-        review: typeof item.review === "string" ? item.review : "",
-        rating: item.rating ?? "",
-        initials,
-        status: item.status || "pending",
-      };
-    });
-
-  if (reviews.length !== stored.length) {
-    try {
-      window.localStorage.setItem("techalfa-pending-reviews", JSON.stringify(reviews));
-    } catch {
-      return reviews;
-    }
-  }
-  return reviews;
-}
 
 export default function Home() {
   const { data: publicEvents, error: eventsError } = usePublicCollection("events", events);
   const { data: contentRecords, error: contentError } = usePublicCollection("websiteContent", []);
-  const { data: approvedReviews, error: reviewsError } = usePublicCollection("studentReviews", []);
+  const { data: approvedReviews, error: reviewLoadError, loading: reviewsLoading } = usePublicCollection("studentReviews", []);
+  const reviewsError = reviewLoadError || (!firebaseEnabled ? firebaseConfigurationError : "");
   const homeContent = contentRecords.find((item) => item.id === "home") || {};
   const upcomingEvents = publicEvents.filter((event) => event.status === "upcoming");
   const pastEvents = publicEvents.filter((event) => event.status === "past");
@@ -63,8 +22,8 @@ export default function Home() {
   const [reviewState, setReviewState] = useState("idle");
   const [reviewMessage, setReviewMessage] = useState("");
   const [review, setReview] = useState(emptyReview);
-  const [submittedReviews, setSubmittedReviews] = useState(getSavedReviews);
   const dialogRef = useRef(null);
+  const submittingReview = useRef(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -80,59 +39,41 @@ export default function Home() {
 
   async function submitReview(event) {
     event.preventDefault();
-    if (reviewState === "sending") return;
+    if (submittingReview.current) return;
     if (![review.name, review.organization, review.review, review.rating].every((value) => value.trim())) {
       setReviewState("error");
       setReviewMessage("Please complete your name, college or organization, rating, and review before submitting.");
       return;
     }
+    if (review.review.trim().length < 10) {
+      setReviewState("error");
+      setReviewMessage("Your review must be at least 10 characters long.");
+      return;
+    }
+    if (review.website.trim()) {
+      setReviewState("error");
+      setReviewMessage("This submission could not be accepted. Please reload the page and try again.");
+      return;
+    }
+    submittingReview.current = true;
     setReviewState("sending");
     setReviewMessage("");
-    const pending = {
-      name: review.name.trim(),
-      college: review.organization.trim(),
-      review: review.review.trim(),
-      rating: review.rating,
-      initials: review.name.trim().split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase(),
-      status: "pending",
-    };
 
     try {
-      await submitForm("Student Review Submission", {
-        Name: pending.name,
-        "College / organization": pending.college,
-        Rating: `${pending.rating} / 5`,
-        Review: pending.review,
-      }, review.website);
-      let savedReview = pending;
-      let archiveError = "";
-      if (firebaseEnabled) {
-        try {
-          savedReview = await saveDocument("studentReviews", pending);
-        } catch (error) {
-          archiveError = error instanceof Error ? error.message : "The review could not be saved for moderation.";
-        }
-      }
-      const nextReviews = [savedReview, ...submittedReviews];
-      setSubmittedReviews(nextReviews);
-      let persistenceMessage = "";
-      try {
-        window.localStorage.setItem("techalfa-pending-reviews", JSON.stringify(nextReviews));
-      } catch {
-        persistenceMessage = "Your review was emailed for moderation and is visible here for this session, but this browser could not save it for your next visit.";
-      }
+      await submitStudentReview({
+        name: review.name,
+        college: review.organization,
+        review: review.review,
+        rating: review.rating,
+      });
       setReviewState("pending");
-      setReviewMessage(archiveError
-        ? `Your review was emailed, but could not be added to the moderation queue: ${archiveError}`
-        : persistenceMessage || (firebaseEnabled
-          ? "Your review was sent for moderation. It will be published if approved."
-          : "Your review was emailed for moderation and is shown only in this browser because Firebase is not configured."));
+      setReviewMessage("Your review was submitted successfully and is pending admin approval. It will appear here only if approved.");
       setReview(emptyReview);
     } catch (error) {
       setReviewState("error");
-      setReviewMessage(error instanceof TypeError
-        ? "We couldn’t connect to the email service. Please try again."
-        : error instanceof Error ? error.message : "We couldn’t send your review. Please try again.");
+      setReviewMessage(error instanceof Error ? error.message : "We couldn’t save your review. Please try again.");
+    } finally {
+      submittingReview.current = false;
     }
   }
 
@@ -226,9 +167,9 @@ export default function Home() {
         </div>
         <div className="testimonial-grid">
           {reviewsError && <p className="form-message error" role="status">Published experiences could not be loaded. Please try again later.</p>}
-          {[...approvedReviews, ...submittedReviews.filter((item) => !approvedReviews.some((published) => published.id && published.id === item.id))].length ? [...approvedReviews, ...submittedReviews.filter((item) => !approvedReviews.some((published) => published.id && published.id === item.id))].map((item, index) => (
+          {reviewsLoading ? <p className="home-empty-message" role="status">Loading approved reviews…</p> : approvedReviews.length ? approvedReviews.map((item, index) => (
             <Reveal as="article" className="testimonial-card review-card" delay={index * 65} key={`${item.name}-${index}`}>
-              <span className="review-status">{item.status === "pending" ? "Pending approval" : item.status}</span>
+              <span className="review-status">Approved</span>
               <div className="review-author">
                 <span className="sample-avatar" aria-hidden="true">{item.initials}</span>
                 <span><strong>{item.name}</strong>{item.college && <span>{item.college}</span>}</span>
@@ -237,7 +178,7 @@ export default function Home() {
               <span className="quote-mark" aria-hidden="true">“</span>
               <p>{item.review}</p>
             </Reveal>
-          )) : <p className="home-empty-message">No reviews have been shared yet. Add your review to get started.</p>}
+          )) : !reviewsError && <p className="home-empty-message">No approved reviews yet. Share your experience for a chance to be featured.</p>}
         </div>
       </section>
 
@@ -298,7 +239,7 @@ export default function Home() {
             <div><span className="eyebrow">Student Experiences</span><h2 id="review-dialog-title">Share your experience</h2></div>
             <button type="button" className="review-close" aria-label="Close review form" onClick={() => setReviewOpen(false)}><Icon name="close" /></button>
           </div>
-          <p className="review-disclosure">Reviews are emailed for moderation and remain pending until approved.</p>
+          <p className="review-disclosure">Reviews are saved securely for moderation and remain pending until approved.</p>
           {reviewState === "pending" ? (
             <div className="review-pending" role="status">
               <strong>Pending moderation</strong>
@@ -316,7 +257,7 @@ export default function Home() {
               <button className="btn primary submit-button" type="submit" disabled={reviewState === "sending"}>
                 {reviewState === "sending" ? <><span className="spinner" aria-hidden="true" /> Sending review…</> : <>Submit for review <Icon name="arrow" /></>}
               </button>
-              <p className="form-privacy">Your review is emailed for moderation and stored as pending in this browser.</p>
+              <p className="form-privacy">Your review is stored in the TechAlfa review queue as pending until an administrator approves it.</p>
             </form>
           )}
         </dialog>

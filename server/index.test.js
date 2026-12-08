@@ -106,10 +106,11 @@ test("rejects honeypot submissions and limits repeated requests", async () => {
   assert.equal(limited.status, 429);
 });
 
-test("creates admin sessions for allowlisted accounts and verified admin claims", async () => {
+test("creates admin sessions for allowlisted accounts and verified custom-claim admins", async () => {
   const tokens = {
     firstAdmin: { admin: false, email_verified: true, email: "techalfaadmin@gmail.com" },
-    secondAdmin: { admin: false, email_verified: false, email: " LEKH@gmail.com " },
+    secondAdmin: { admin: false, email_verified: true, email: "LEKH@gmail.com" },
+    unverifiedSecondAdmin: { admin: false, email_verified: false, email: "LEKH@gmail.com" },
     claimedAdmin: { admin: true, email_verified: true, email: "claimed@example.com" },
     other: { admin: false, email_verified: true, email: "other@example.com" },
     unverifiedOther: { admin: false, email_verified: false, email: "other@example.com" },
@@ -133,7 +134,7 @@ test("creates admin sessions for allowlisted accounts and verified admin claims"
       assert.equal(unauthorized.status, 403);
     }
 
-    for (const token of ["firstAdmin", "secondAdmin", "claimedAdmin"]) {
+    for (const token of ["firstAdmin", "secondAdmin", "unverifiedSecondAdmin", "claimedAdmin"]) {
       const signedIn = await fetch(authUrl, {
         method: "POST",
         headers: { Authorization: `Bearer ${token}` },

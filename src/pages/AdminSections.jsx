@@ -104,6 +104,8 @@ export function AdminGallery() {
       setMessage(`${completed.length} image${completed.length === 1 ? "" : "s"} uploaded.`);
     } catch (uploadError) {
       setItems((current) => [...completed, ...current]);
+      setFiles((current) => current.slice(completed.length));
+      event.target.reset();
       const message = getAdminErrorMessage(uploadError);
       setActionError(message);
       showToast(message, "error");
@@ -380,6 +382,7 @@ export function AdminWebsiteContent() {
   const { showToast } = useAdminToast();
   const [forms, setForms] = useState({});
   const [imageFiles, setImageFiles] = useState({});
+  const [imageInputVersions, setImageInputVersions] = useState({});
   const [saving, setSaving] = useState("");
   const [message, setMessage] = useState("");
   const [actionError, setActionError] = useState("");
@@ -393,27 +396,55 @@ export function AdminWebsiteContent() {
     setSaving(section.id);
     setActionError("");
     setMessage("");
+    const uploadedImages = [];
+    let savedToFirestore = false;
     try {
       const textFields = section.fields.filter(([key]) => !key.endsWith("Image"));
       const values = Object.fromEntries(textFields.map(([key]) => [key, String(contentValue(section.id, key)).trim()]));
       if (Object.values(values).some((value) => !value)) throw new Error("Complete all text fields before saving.");
+      const existing = items.find((item) => item.id === section.id);
       for (const [key] of section.fields.filter(([fieldKey]) => fieldKey.endsWith("Image"))) {
-        if (imageFiles[`${section.id}:${key}`]) {
+        const file = imageFiles[`${section.id}:${key}`];
+        if (file) {
           const uploaded = await uploadImage(imageFiles[`${section.id}:${key}`], "website");
           values[key] = uploaded.url;
           values[`${key}StoragePath`] = uploaded.path;
-        } else {
-          const existing = items.find((item) => item.id === section.id);
+          uploadedImages.push({ storagePath: uploaded.path, previousStoragePath: existing?.[`${key}StoragePath`] });
+        } else if (existing) {
           if (existing?.[key]) values[key] = existing[key];
         }
       }
       const saved = await saveDocumentById("websiteContent", section.id, values);
+      savedToFirestore = true;
       setItems((current) => [...current.filter((item) => item.id !== section.id), saved]);
-      setMessage(`${section.label} content updated. The public website uses these values automatically.`);
+      setImageFiles((current) => Object.fromEntries(Object.entries(current).filter(([field]) => !field.startsWith(`${section.id}:`))));
+      setImageInputVersions((current) => ({ ...current, [section.id]: (current[section.id] || 0) + 1 }));
+      let cleanupFailed = false;
+      for (const image of uploadedImages) {
+        if (!image.previousStoragePath || image.previousStoragePath === image.storagePath) continue;
+        try {
+          await deleteStorageFile(image.previousStoragePath);
+        } catch {
+          cleanupFailed = true;
+        }
+      }
+      setMessage(cleanupFailed
+        ? `${section.label} content was updated, but a replaced image could not be removed from Firebase Storage.`
+        : `${section.label} content updated. The public website uses these values automatically.`);
     } catch (saveError) {
-      const message = getAdminErrorMessage(saveError);
-      setActionError(message);
-      showToast(message, "error");
+      let cleanupMessage = "";
+      if (!savedToFirestore) {
+        for (const image of uploadedImages) {
+          try {
+            await deleteStorageFile(image.storagePath);
+          } catch {
+            cleanupMessage = " A newly uploaded image could not be cleaned up from Firebase Storage.";
+          }
+        }
+      }
+      const errorMessage = `${getAdminErrorMessage(saveError)}${cleanupMessage}`;
+      setActionError(errorMessage);
+      showToast(errorMessage, "error");
     } finally {
       setSaving("");
     }
@@ -428,7 +459,7 @@ export function AdminWebsiteContent() {
           <h2>{section.label}</h2>
           {section.fields.map(([key, label]) => (
             key.endsWith("Image")
-              ? <label className="field" key={key}>{label}<input type="file" accept="image/*" onChange={(event) => setImageFiles((current) => ({ ...current, [`${section.id}:${key}`]: event.target.files?.[0] || null }))} />{contentValue(section.id, key) && <img className="admin-event-preview" src={contentValue(section.id, key)} alt="" />}</label>
+              ? <label className="field" key={key}>{label}<input key={`${section.id}:${key}:${imageInputVersions[section.id] || 0}`} type="file" accept="image/*" onChange={(event) => setImageFiles((current) => ({ ...current, [`${section.id}:${key}`]: event.target.files?.[0] || null }))} />{contentValue(section.id, key) && <img className="admin-event-preview" src={contentValue(section.id, key)} alt="" />}</label>
               : <label className="field" key={key}>{label}
                   {key.endsWith("Title")
                     ? <input value={contentValue(section.id, key)} onChange={(event) => setForms((current) => ({ ...current, [section.id]: { ...current[section.id], [key]: event.target.value } }))} maxLength={180} required />

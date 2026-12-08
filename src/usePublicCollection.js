@@ -4,14 +4,17 @@ import { firebaseEnabled, watchCollection } from "./firebase";
 export default function usePublicCollection(collectionName, fallback = []) {
   const [records, setRecords] = useState([]);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(firebaseEnabled);
 
   useEffect(() => {
     if (!firebaseEnabled) return undefined;
     return watchCollection(collectionName, (items) => {
       setRecords(items);
       setError("");
+      setLoading(false);
     }, (loadError) => {
       setError(loadError instanceof Error ? loadError.message : "Unable to load public content.");
+      setLoading(false);
     });
   }, [collectionName]);
 
@@ -32,5 +35,5 @@ export default function usePublicCollection(collectionName, fallback = []) {
       : data.filter((item) => item.published !== false);
   }, [collectionName, fallback, records]);
 
-  return { data, error };
+  return { data, error, loading };
 }
