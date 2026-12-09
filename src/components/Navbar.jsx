@@ -49,7 +49,7 @@ export default function Navbar() {
     <header className="site-header">
       <nav className="nav wrap" aria-label="Main navigation">
         <Link to="/" className="logo" aria-label="TechAlfa India home">
-          <img className="logo-mark" src={brandLogo} alt="" width="1412" height="1114" />
+          <img className="logo-mark" src={brandLogo} alt="" width="512" height="512" />
           <span>TechAlfa<small>INDIA</small></span>
         </Link>
         <button

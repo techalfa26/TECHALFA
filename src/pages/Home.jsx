@@ -82,7 +82,7 @@ export default function Home() {
       <section className="hero">
         <div className="wrap hero-grid">
           <div className="hero-copy">
-            <img className="hero-brand-logo" src={brandLogo} alt="TechAlfa India" width="1412" height="1114" fetchPriority="high" />
+            <img className="hero-brand-logo" src={brandLogo} alt="TechAlfa India" width="512" height="512" fetchPriority="high" />
             <span className="eyebrow">A community for student builders</span>
             <h1>{homeContent.heroTitle || <>Learn together.<br /><span>Build what’s next.</span></>}</h1>
             <p className="lead">{homeContent.heroSubtitle || "TechAlfa brings students together in Nagpur and across India through coding, AI, hackathons, technical learning, peer collaboration, and hands-on projects."}</p>
@@ -150,7 +150,7 @@ export default function Home() {
           </div>
           <div className="activity-grid home-activity-grid">
             {homeActivities.map(([icon, title, description], index) => (
-              <Reveal as="article" className="activity-card" delay={index * 65} key={title}>
+              <Reveal as="article" className={`activity-card${title === "Technical Learning" ? " technical-learning-card" : ""}`} delay={index * 65} key={title}>
                 <span className="feature-icon"><Icon name={icon} /></span>
                 <h3>{title}</h3>
                 <p>{description}</p>
@@ -248,10 +248,10 @@ export default function Home() {
             </div>
           ) : (
             <form className="review-form" onSubmit={submitReview}>
-              <label className="field">Student name <span aria-hidden="true">*</span><input name="name" value={review.name} onChange={updateReview} required maxLength={100} autoComplete="name" /></label>
-              <label className="field">College or organization <span aria-hidden="true">*</span><input name="organization" value={review.organization} onChange={updateReview} required maxLength={150} autoComplete="organization" /></label>
-              <label className="field">Your review <span aria-hidden="true">*</span><textarea name="review" value={review.review} onChange={updateReview} required minLength={10} maxLength={1000} rows={4} /></label>
-              <label className="field">Rating <span aria-hidden="true">*</span><select name="rating" value={review.rating} onChange={updateReview} required><option value="">Choose a rating</option><option value="5">5 — Excellent</option><option value="4">4 — Great</option><option value="3">3 — Good</option><option value="2">2 — Fair</option><option value="1">1 — Needs improvement</option></select></label>
+              <label className="field">Student name<input name="name" value={review.name} onChange={updateReview} required maxLength={100} autoComplete="name" /></label>
+              <label className="field">College or organization<input name="organization" value={review.organization} onChange={updateReview} required maxLength={150} autoComplete="organization" /></label>
+              <label className="field">Your review<textarea name="review" value={review.review} onChange={updateReview} required minLength={10} maxLength={1000} rows={4} /></label>
+              <label className="field">Rating<select name="rating" value={review.rating} onChange={updateReview} required><option value="">Choose a rating</option><option value="5">5 — Excellent</option><option value="4">4 — Great</option><option value="3">3 — Good</option><option value="2">2 — Fair</option><option value="1">1 — Needs improvement</option></select></label>
               <label className="honeypot" aria-hidden="true" tabIndex="-1">Leave this field empty<input name="website" value={review.website} onChange={updateReview} autoComplete="off" tabIndex="-1" /></label>
               {reviewMessage && reviewState === "error" && <p className="form-message error" role="alert">{reviewMessage}</p>}
               <button className="btn primary submit-button" type="submit" disabled={reviewState === "sending"}>

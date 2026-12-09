@@ -97,13 +97,13 @@ export default function Join() {
           <ul className="join-points"><li>Hackathons and events</li><li>Learning and collaboration</li><li>Community opportunities</li></ul>
         </aside>
         <form className="join-form" onSubmit={submit}>
-          <div className="form-heading"><span className="eyebrow">Registration form</span><h2>Your details</h2><p>Fields marked <span aria-hidden="true">*</span> are required.</p></div>
+          <div className="form-heading"><span className="eyebrow">Registration form</span><h2>Your details</h2><p>Required fields must be completed.</p></div>
           <div className="form-grid">
-            <label className="field">Full name <span aria-hidden="true">*</span><input autoComplete="name" name="fullName" value={form.fullName} onChange={updateField} required maxLength={100} /></label>
-            <label className="field">Email address <span aria-hidden="true">*</span><input autoComplete="email" type="email" name="email" value={form.email} onChange={updateField} required maxLength={254} /></label>
-            <label className="field">Phone number <span aria-hidden="true">*</span><input autoComplete="tel" type="tel" name="phone" value={form.phone} onChange={updateField} required pattern="[0-9+\(\) .\-]{7,20}" title="Enter a phone number using 7–20 digits or common phone punctuation." maxLength={20} /></label>
-            <label className="field">College / university <span aria-hidden="true">*</span><input autoComplete="organization" name="college" value={form.college} onChange={updateField} required maxLength={150} /></label>
-            <label className="field">Course and year <span aria-hidden="true">*</span><input name="courseYear" placeholder="e.g. B.Tech Computer Science, 2nd year" value={form.courseYear} onChange={updateField} required maxLength={100} /></label>
+            <label className="field">Full name<input autoComplete="name" name="fullName" value={form.fullName} onChange={updateField} required maxLength={100} /></label>
+            <label className="field">Email address<input autoComplete="email" type="email" name="email" value={form.email} onChange={updateField} required maxLength={254} /></label>
+            <label className="field">Phone number<input autoComplete="tel" type="tel" name="phone" value={form.phone} onChange={updateField} required pattern="[0-9+\(\) .\-]{7,20}" title="Enter a phone number using 7–20 digits or common phone punctuation." maxLength={20} /></label>
+            <label className="field">College / university<input autoComplete="organization" name="college" value={form.college} onChange={updateField} required maxLength={150} /></label>
+            <label className="field">Course and year<input name="courseYear" placeholder="e.g. B.Tech Computer Science, 2nd year" value={form.courseYear} onChange={updateField} required maxLength={100} /></label>
             <label className="field">Areas of interest <span className="optional">(optional)</span><input name="interests" placeholder="e.g. AI, web development, hackathons" value={form.interests} onChange={updateField} maxLength={300} /></label>
           </div>
           <label className="honeypot" aria-hidden="true" tabIndex="-1">Leave this field empty<input name="website" value={form.website} onChange={updateField} autoComplete="off" tabIndex="-1" /></label>

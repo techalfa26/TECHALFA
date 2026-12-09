@@ -1,8 +1,8 @@
-import eventPoster from "../New folder/Techalfa 1.0  .jpeg";
-import techalfaOneImage from "../New folder/1.0.png";
+import eventPoster from "../New folder/Technova.jpeg";
+import techalfaOneImage from "../New folder/Techalfa 1.0.jpeg";
 import techalfaTwoPoster from "../New folder/TechAlfa 2.0.jpeg";
-import risingIndiaImage from "../New folder/RIH.png";
-import cyberHuntImage from "../New folder/CH.png";
+import risingIndiaImage from "../New folder/Rising India Hackathon.jpeg";
+import cyberHuntImage from "../New folder/Cyber Hunt.jpeg";
 import aboutImage from "../New folder/about image.jpeg";
 import dataCouncilLogo from "../New folder/Data Council.jpeg";
 import pceLogo from "../New folder/PC.jpeg";
@@ -30,7 +30,7 @@ import gallery12 from "../New folder/12.jpeg";
 export const siteName = "TechAlfa India";
 export const contactEmail = "techalfa2026@gmail.com";
 export const contactPhone = "+91 8830079798";
-export const brandLogo = "/techalfa-logo.png";
+export const brandLogo = "/envision/assets/techalfa-mark.png";
 export const whyJoinLogo = brandLogo;
 export const homeAboutImage = aboutImage;
 

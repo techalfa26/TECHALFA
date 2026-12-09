@@ -2,11 +2,12 @@ import { Link } from "react-router-dom";
 import Icon from "./Icon";
 
 export default function EventCard({ event }) {
+  const posterEvent = ["rising-india-hackathon", "cyber-hunt"].includes(event.id);
   return (
     <article className="event-card">
       <Link className="event-card-link" to={`/events/${event.id}`} aria-label={`View details for ${event.title}`}>
         {event.image
-          ? <div className={`event-image${event.id === "techalfa-2-0" ? " event-image-poster" : ""}`}><img src={event.image} alt={event.imagePlaceholder ? "Illustrative artwork; official event photography is not available yet" : `${event.title} event poster`} loading="lazy" />{event.imagePlaceholder && <span className="event-placeholder-label">Illustrative placeholder</span>}</div>
+          ? <div className={`event-image${event.id === "techalfa-2-0" || posterEvent ? " event-image-poster" : ""}`}><img src={event.image} alt={event.imagePlaceholder ? "Illustrative artwork; official event photography is not available yet" : `${event.title} event poster`} loading="lazy" />{event.imagePlaceholder && <span className="event-placeholder-label">Illustrative placeholder</span>}</div>
           : <div className="event-image event-image-placeholder" aria-hidden="true"><Icon name="calendar" /></div>}
         <div className="event-card-content">
           <div className="event-labels">

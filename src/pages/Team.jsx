@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import Reveal from "../components/Reveal";
@@ -6,6 +7,12 @@ import usePublicCollection from "../usePublicCollection";
 import teamPlaceholder from "../assets/team-placeholder.svg";
 
 export default function Team() {
+  const headingText = "Meet the Team";
+  const [heading, setHeading] = useState(() => (
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? headingText
+      : ""
+  ));
   const { data: publicMembers, error } = usePublicCollection("teamMembers", []);
   const publicMembersByName = new Map(publicMembers.map((member) => [member.name?.trim().toLowerCase(), member]));
   const builtInNames = new Set(teamMembers.map((member) => member.name.trim().toLowerCase()));
@@ -16,12 +23,25 @@ export default function Team() {
     })),
     ...publicMembers.filter((member) => !builtInNames.has(member.name?.trim().toLowerCase())),
   ].filter((member) => member.published !== false);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
+
+    let position = 0;
+    const timer = window.setInterval(() => {
+      position += 1;
+      setHeading(headingText.slice(0, position));
+      if (position >= headingText.length) window.clearInterval(timer);
+    }, 75);
+    return () => window.clearInterval(timer);
+  }, []);
+
   return (
     <main>
       <section className="team-page-hero">
         <div className="wrap team-page-hero-copy">
           <span className="eyebrow">Our Community</span>
-          <h1>Meet the team.</h1>
+          <h1 aria-label={headingText}>{heading}</h1>
           <p className="lead">Meet the people who help guide the TechAlfa community.</p>
         </div>
       </section>

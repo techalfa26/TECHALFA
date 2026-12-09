@@ -325,6 +325,20 @@
 :root[data-theme="dark"] .admin-edit-form input,
 :root[data-theme="dark"] .admin-edit-form textarea,
 :root[data-theme="dark"] .admin-upload-form input[type="file"] { background: #11151e; border-color: var(--line); color: var(--ink); }
+:root[data-theme="dark"] .admin-dashboard-page { background: var(--page-bg); }
+:root[data-theme="dark"] .admin-sidebar,
+:root[data-theme="dark"] .admin-topbar,
+:root[data-theme="dark"] .admin-toolbar,
+:root[data-theme="dark"] .admin-card,
+:root[data-theme="dark"] .auth-card { background: var(--surface-card); border-color: var(--line); color: var(--ink); }
+:root[data-theme="dark"] .admin-menu-toggle,
+:root[data-theme="dark"] .admin-toolbar input,
+:root[data-theme="dark"] .admin-record select,
+:root[data-theme="dark"] .password-field { background: var(--surface-field); border-color: var(--line); color: var(--ink); }
+:root[data-theme="dark"] .admin-link.active,
+:root[data-theme="dark"] .admin-link:hover { background: #252239; border-color: #453e68; color: #c5b8ff; }
+:root[data-theme="dark"] .admin-role-badge,
+:root[data-theme="dark"] .admin-content-note { color: var(--body); }
 .team-profile-portrait .admin-person-placeholder { width: 100%; height: 100%; border-radius: inherit; }
 
 @media (max-width: 980px) {

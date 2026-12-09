@@ -25,7 +25,7 @@ export default function Footer() {
         <div className="footer-grid">
           <div className="footer-intro">
             <Link to="/" className="logo">
-              <img className="logo-mark" src={brandLogo} alt="" width="1412" height="1114" />
+              <img className="logo-mark" src={brandLogo} alt="" width="512" height="512" />
               <span>TechAlfa<small>INDIA</small></span>
             </Link>
             <p>A community for students to learn, build, and grow through technology and innovation.</p>

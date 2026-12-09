@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Link, Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import "./styles.css";
 import Seo from "./components/Seo";
 import Intro from "./components/Intro";
@@ -34,6 +34,29 @@ function ScrollTop() {
   return null;
 }
 
+function BackNavigation() {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+
+  if (pathname === "/" || pathname.startsWith("/admin") || pathname.startsWith("/events/")) return null;
+
+  function goBack() {
+    if (window.history.state?.idx > 0) {
+      navigate(-1);
+      return;
+    }
+    navigate("/", { replace: true });
+  }
+
+  return (
+    <div className="wrap inner-page-back">
+      <button className="back-navigation-button" type="button" onClick={goBack}>
+        <span aria-hidden="true">←</span> Back
+      </button>
+    </div>
+  );
+}
+
 export function AppContent() {
   const { pathname } = useLocation();
   const isAdminRoute = pathname.startsWith("/admin");
@@ -44,6 +67,7 @@ export function AppContent() {
       <ScrollTop />
       {!isAdminRoute && <Intro />}
       {!isAdminRoute && <Navbar />}
+      {!isAdminRoute && <BackNavigation />}
       <AdminToastProvider>
       <Routes>
         <Route path="/" element={<Home />} />

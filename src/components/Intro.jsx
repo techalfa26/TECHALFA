@@ -48,7 +48,7 @@ export default function Intro() {
     <div className={`intro-screen${leaving ? " is-leaving" : ""}`} aria-label="TechAlfa India" role="status">
       <div className="intro-content">
         <span className="intro-logo-halo">
-          <img className="intro-logo" src={brandLogo} alt="" width="1412" height="1114" />
+          <img className="intro-logo" src={brandLogo} alt="" width="512" height="512" />
         </span>
         <span className="intro-wordmark">TECHALFA <span>INDIA</span></span>
         <span className="intro-rule" aria-hidden="true" />

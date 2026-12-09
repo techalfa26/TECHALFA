@@ -81,10 +81,10 @@ export default function Contact() {
           <h2>Community enquiries</h2>
           <p>Send your message using the form below, or email us at <a href="mailto:techalfa2026@gmail.com">techalfa2026@gmail.com</a> or call <a href="tel:+918830079798">+91 8830079798</a>.</p>
           <form className="contact-form" onSubmit={submit}>
-            <label className="field">Your name <span aria-hidden="true">*</span><input name="name" value={form.name} onChange={updateField} autoComplete="name" required maxLength={100} /></label>
-            <label className="field">Email address <span aria-hidden="true">*</span><input name="email" type="email" value={form.email} onChange={updateField} autoComplete="email" required maxLength={254} /></label>
-            <label className="field">Subject <span aria-hidden="true">*</span><input name="subject" value={form.subject} onChange={updateField} required maxLength={150} /></label>
-            <label className="field">Message <span aria-hidden="true">*</span><textarea name="message" value={form.message} onChange={updateField} required minLength={10} maxLength={2000} rows={5} /></label>
+            <label className="field">Your name<input name="name" value={form.name} onChange={updateField} autoComplete="name" required maxLength={100} /></label>
+            <label className="field">Email address<input name="email" type="email" value={form.email} onChange={updateField} autoComplete="email" required maxLength={254} /></label>
+            <label className="field">Subject<input name="subject" value={form.subject} onChange={updateField} required maxLength={150} /></label>
+            <label className="field">Message<textarea name="message" value={form.message} onChange={updateField} required minLength={10} maxLength={2000} rows={5} /></label>
             <label className="honeypot" aria-hidden="true" tabIndex="-1">Leave this field empty<input name="website" value={form.website} onChange={updateField} autoComplete="off" tabIndex="-1" /></label>
             {message && <p className={`form-message ${state}`} role={state === "error" ? "alert" : "status"}>{message}</p>}
             <button className="btn primary submit-button" type="submit" disabled={state === "sending" || state === "success"}>
