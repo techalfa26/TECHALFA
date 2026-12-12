@@ -1,59 +1,83 @@
-export const SITE_URL = "https://techalfa.vercel.app/";
+export const SITE_URL = "https://techalfa.in/";
 export const SEO_IMAGE_URL = `${SITE_URL}techalfa-logo.png`;
 
 export const SEO_PAGES = [
   {
     path: "/",
-    title: "TechAlfa India | Technology, Innovation & Student Developer Community in Nagpur",
-    description: "TechAlfa India is a technology and innovation community in Nagpur focused on student development, coding, AI, hackathons, events, collaboration and career opportunities.",
+    title: "TechAlfa India | Student Tech Community in Nagpur",
+    description: "Join TechAlfa India, Nagpur's student technology community for coding, AI, hackathons, practical learning, collaboration and career opportunities.",
     breadcrumbLabel: "Home",
   },
   {
     path: "/about",
-    title: "About TechAlfa India | Technology & Innovation Community in Nagpur",
-    description: "Learn about TechAlfa India, a student developer community in Nagpur connecting students, colleges, and industry through technology, practical learning, and collaboration.",
+    title: "About TechAlfa India | Student Tech Community",
+    description: "Learn how TechAlfa India connects students, colleges and industry through technology, hands-on learning and collaboration in Nagpur.",
     breadcrumbLabel: "About",
   },
   {
     path: "/events",
-    title: "Hackathons & Tech Events in Nagpur | TechAlfa India",
-    description: "Explore TechAlfa India hackathons and tech events in Nagpur, including student challenges, workshops, community activities, and event recaps.",
+    title: "Tech Events & Hackathons in Nagpur | TechAlfa India",
+    description: "Discover TechAlfa India hackathons, workshops and student technology events in Nagpur, plus highlights from past community programs.",
     breadcrumbLabel: "Events",
   },
   {
     path: "/team",
-    title: "Meet the Team | TechAlfa India Nagpur",
-    description: "Meet the TechAlfa India team in Nagpur: the people supporting student learning, collaboration, technology events, and innovation.",
+    title: "Meet the TechAlfa India Team | Nagpur",
+    description: "Meet the people supporting student learning, collaboration, innovation and technology events at TechAlfa India in Nagpur.",
     breadcrumbLabel: "Team",
   },
   {
     path: "/gallery",
-    title: "TechAlfa India Event Gallery | Student Tech Community Nagpur",
-    description: "Explore photos from TechAlfa India events, hackathons, and student technology activities in Nagpur.",
+    title: "TechAlfa India Event Gallery | Nagpur",
+    description: "View photos from TechAlfa India hackathons, workshops and student technology events in Nagpur.",
     breadcrumbLabel: "Gallery",
   },
   {
     path: "/opportunities",
-    title: "Student Opportunities | TechAlfa India Nagpur",
-    description: "Find updates on learning, collaboration, and professional opportunities from the TechAlfa India student developer community in Nagpur.",
+    title: "Student Opportunities | TechAlfa India",
+    description: "Explore learning, collaboration and professional opportunities from the TechAlfa India student technology community.",
     breadcrumbLabel: "Opportunities",
   },
   {
     path: "/contact",
-    title: "Contact TechAlfa India | Technology Community in Nagpur",
-    description: "Contact the TechAlfa India team about joining, student development, coding, AI, technology events, or collaborating with the community in Nagpur.",
+    title: "Contact TechAlfa India | Nagpur",
+    description: "Contact TechAlfa India about joining, student development, technology events or collaborating with our community in Nagpur.",
     breadcrumbLabel: "Contact",
   },
   {
     path: "/join",
-    title: "Join TechAlfa India | Student Developer Community Nagpur",
-    description: "Join TechAlfa India, a student developer community in Nagpur for coding, AI, hackathons, technology events, collaboration, and innovation.",
+    title: "Join TechAlfa India | Student Tech Community",
+    description: "Join the TechAlfa India community in Nagpur to learn, build, collaborate and explore coding, AI, hackathons and technology.",
     breadcrumbLabel: "Join the community",
+  },
+  {
+    path: "/events/techalfa-2-0",
+    title: "TECHALFA 2.0 | TechAlfa India",
+    description: "Learn about TECHALFA 2.0, TechAlfa India's upcoming technology and innovation event for students, developers and technology enthusiasts.",
+    breadcrumbLabel: "TECHALFA 2.0",
+  },
+  {
+    path: "/events/techalfa-1-0",
+    title: "TECHALFA 1.0 24-Hour Hackathon | TechAlfa India",
+    description: "See highlights from TECHALFA 1.0, TechAlfa India's 24-hour hackathon that brought together more than 150 student teams.",
+    breadcrumbLabel: "TECHALFA 1.0",
+  },
+  {
+    path: "/events/rising-india-hackathon",
+    title: "Rising India Hackathon | TechAlfa India",
+    description: "Learn about TechAlfa India's support for the Rising India Hackathon at Nagpur Institute of Technology, bringing students together to build and share ideas.",
+    breadcrumbLabel: "Rising India Hackathon",
+  },
+  {
+    path: "/events/cyber-hunt",
+    title: "Cyber Hunt Online Challenge | TechAlfa India",
+    description: "Explore Cyber Hunt, TechAlfa India's online cybersecurity challenge that brought 100 teams together to test technical knowledge and problem-solving skills.",
+    breadcrumbLabel: "Cyber Hunt",
   },
   {
     path: "/events/technova-26",
     title: "TECHNOVA '26 | TechAlfa India",
-    description: "Discover TECHNOVA '26, a TechAlfa India technology and innovation event in Nagpur featuring coding, AI agent challenges, a startup pitch, and student collaboration.",
+    description: "Discover TECHNOVA '26, TechAlfa India's technology and innovation event at Priyadarshini College of Engineering in Nagpur.",
     breadcrumbLabel: "TECHNOVA '26",
   },
 ];
@@ -102,6 +126,16 @@ export function createStructuredData(page) {
           width: 1412,
           height: 1114,
         },
+        description: SEO_PAGES[0].description,
+        areaServed: [
+          { "@type": "City", name: "Nagpur" },
+          { "@type": "Country", name: "India" },
+        ],
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "community enquiries",
+          email: "techalfa2026@gmail.com",
+        },
       },
       {
         "@type": "WebSite",
@@ -109,6 +143,7 @@ export function createStructuredData(page) {
         name: "TechAlfa India",
         url: SITE_URL,
         description: SEO_PAGES[0].description,
+        inLanguage: "en-IN",
         publisher: { "@id": `${SITE_URL}#organization` },
       },
       {

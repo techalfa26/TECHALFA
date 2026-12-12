@@ -58,15 +58,15 @@ Deploy the Vite `dist` directory as the static frontend. FormSubmit handles form
 
 ## Search engine indexing
 
-The production build prerenders each canonical page with route-specific metadata from `src/seo.js`. The sitemap and crawl policy are published from `public/sitemap.xml` and `public/robots.txt`; keep the sitemap URLs and canonical host in sync if routes or the production domain change. The current canonical host is `https://techalfa.vercel.app/`.
+The production build prerenders each canonical page with route-specific metadata from `src/seo.js`. The sitemap and crawl policy are published from `public/sitemap.xml` and `public/robots.txt`; keep the sitemap URLs and canonical host in sync if routes or the production domain change. The current canonical host is `https://techalfa.in/`.
 
 To connect Google Search Console:
 
-1. Add the deployed site as a URL-prefix property (`https://techalfa.vercel.app/`) and complete one of Google's offered ownership-verification methods. For a custom domain, use a Domain property and its DNS verification record.
-2. After verification, open **Sitemaps** and submit `https://techalfa.vercel.app/sitemap.xml`.
+1. Add the deployed site as a URL-prefix property (`https://techalfa.in/`) and complete one of Google's offered ownership-verification methods. For a custom domain, use a Domain property and its DNS verification record.
+2. After verification, open **Sitemaps** and submit `https://techalfa.in/sitemap.xml`.
 3. Use **URL Inspection** to request a live test of the homepage and important pages, and review indexing or crawl issues reported by Search Console.
 
-Verification, sitemap submission, and indexing have not been performed automatically.
+Verification, sitemap submission, and indexing have not been performed automatically. In Vercel, add `techalfa.in` to the project, configure its DNS records as provided by Vercel, and keep `techalfa.vercel.app` assigned so `vercel.json` can permanently redirect the old host. Add `techalfa.in` to Firebase Authentication's authorized domains to preserve sign-in on the custom domain.
 
 ## Supplied assets and content
 
@@ -87,7 +87,7 @@ The theme toggle stores the selected theme in browser local storage. Pending rev
 </p>
 
 <p align="center">
-  <a href="https://techalfa.vercel.app/">Official Website</a> •
+  <a href="https://techalfa.in/">Official Website</a> •
   <a href="https://github.com/techalfa26/techalfa-website">GitHub</a>
 </p>
 
@@ -196,7 +196,7 @@ Join our community, explore new opportunities, collaborate with others, and beco
 **Your journey of innovation starts here!**
 
 <p align="center">
-  <a href="https://techalfa.vercel.app/">
+  <a href="https://techalfa.in/">
     <strong>🌐 Explore TechAlfa</strong>
   </a>
 </p>
@@ -205,7 +205,7 @@ Join our community, explore new opportunities, collaborate with others, and beco
 
 ## 🔗 Connect With Us
 
-- 🌐 **Website:** https://techalfa.vercel.app/
+- 🌐 **Website:** https://techalfa.in/
 - 💻 **GitHub:** https://github.com/techalfa26/techalfa-website
 - 📧 **Email:** lekhtembhare@gmail.com
 

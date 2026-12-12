@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://techalfa.vercel.app/</loc></url>
-  <url><loc>https://techalfa.vercel.app/about</loc></url>
-  <url><loc>https://techalfa.vercel.app/events</loc></url>
-  <url><loc>https://techalfa.vercel.app/events/technova-26</loc></url>
-  <url><loc>https://techalfa.vercel.app/team</loc></url>
-  <url><loc>https://techalfa.vercel.app/gallery</loc></url>
-  <url><loc>https://techalfa.vercel.app/opportunities</loc></url>
-  <url><loc>https://techalfa.vercel.app/contact</loc></url>
-  <url><loc>https://techalfa.vercel.app/join</loc></url>
+  <url><loc>https://techalfa.in/</loc></url>
+  <url><loc>https://techalfa.in/about</loc></url>
+  <url><loc>https://techalfa.in/events</loc></url>
+  <url><loc>https://techalfa.in/events/techalfa-2-0</loc></url>
+  <url><loc>https://techalfa.in/events/techalfa-1-0</loc></url>
+  <url><loc>https://techalfa.in/events/rising-india-hackathon</loc></url>
+  <url><loc>https://techalfa.in/events/cyber-hunt</loc></url>
+  <url><loc>https://techalfa.in/events/technova-26</loc></url>
+  <url><loc>https://techalfa.in/team</loc></url>
+  <url><loc>https://techalfa.in/gallery</loc></url>
+  <url><loc>https://techalfa.in/opportunities</loc></url>
+  <url><loc>https://techalfa.in/contact</loc></url>
+  <url><loc>https://techalfa.in/join</loc></url>
 </urlset>

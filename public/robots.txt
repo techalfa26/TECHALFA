@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /admin
 
-Sitemap: https://techalfa.vercel.app/sitemap.xml
+Sitemap: https://techalfa.in/sitemap.xml

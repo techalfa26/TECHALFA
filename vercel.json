@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "techalfa.vercel.app" }],
+      "destination": "https://techalfa.in/:path*",
+      "permanent": true
+    }
+  ]
+}
