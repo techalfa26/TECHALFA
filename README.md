@@ -1,6 +1,5 @@
-<<<<<<< HEAD
-# TechAlfa India
 
+<<<<<<< HEAD
 TechAlfa India is a React 19 and Vite website with responsive Home, About, Events, event details, Team, Gallery, Contact, Opportunities, and community registration pages.
 
 ## Local development
@@ -75,6 +74,8 @@ The real TechAlfa logo, About imagery, event poster, leadership portraits, partn
 `src/data.js` is the shared source for the TECHNOVA '26 event shown on the homepage, Events page, event details page, and gallery. The poster contains a registration QR code. The event date is shown as supplied ("1 October") without adding a year.
 
 The theme toggle stores the selected theme in browser local storage. Pending review submissions are likewise stored locally in the submitting browser and are not a shared moderation database.
+=======
+>>>>>>> origin/main
 =======
 # 🚀 TechAlfa – Technology & Innovation Community
 
