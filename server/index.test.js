@@ -116,7 +116,7 @@ test("creates admin sessions for allowlisted accounts and verified custom-claim 
     unverifiedOther: { admin: false, email_verified: false, email: "other@example.com" },
   };
   const authServer = createAppServer({
-    env: { VITE_FIREBASE_PROJECT_ID: "techalfa-test" },
+    env: { FIREBASE_PROJECT_ID: "techalfa-test" },
     verifyFirebaseToken: async (token) => tokens[token],
   });
   await new Promise((resolve) => authServer.listen(0, "127.0.0.1", resolve));
@@ -150,6 +150,29 @@ test("creates admin sessions for allowlisted accounts and verified custom-claim 
       assert.equal(verifiedSession.status, 200);
       assert.equal((await verifiedSession.json()).authenticated, true);
     }
+  } finally {
+    await new Promise((resolve, reject) => authServer.close((error) => error ? reject(error) : resolve()));
+  }
+});
+
+test("uses the migrated Firebase project by default for token verification", async () => {
+  let verifiedProjectId;
+  const authServer = createAppServer({
+    env: {},
+    verifyFirebaseToken: async (_token, projectId) => {
+      verifiedProjectId = projectId;
+      return { admin: true, email_verified: true, email: "claimed@example.com" };
+    },
+  });
+  await new Promise((resolve) => authServer.listen(0, "127.0.0.1", resolve));
+
+  try {
+    const response = await fetch(`http://127.0.0.1:${authServer.address().port}/api/admin/session`, {
+      method: "POST",
+      headers: { Authorization: "Bearer valid-token" },
+    });
+    assert.equal(response.status, 200);
+    assert.equal(verifiedProjectId, "techalfa-33d2c");
   } finally {
     await new Promise((resolve, reject) => authServer.close((error) => error ? reject(error) : resolve()));
   }

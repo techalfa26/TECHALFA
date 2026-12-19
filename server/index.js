@@ -37,11 +37,7 @@ export function createAppServer({ env = process.env, deliverEmail = sendEmail, n
     const url = new URL(request.url ?? "/", "http://localhost");
 
     if (url.pathname === "/api/admin/session" && request.method === "POST") {
-      const projectId = env.FIREBASE_PROJECT_ID || env.VITE_FIREBASE_PROJECT_ID;
-      if (!projectId) {
-        sendJson(response, 503, { error: "Firebase project configuration is missing on the server." });
-        return;
-      }
+      const projectId = env.FIREBASE_PROJECT_ID || "techalfa-33d2c";
       const authorization = request.headers.authorization ?? "";
       const token = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
       if (!token) {
