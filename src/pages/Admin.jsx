@@ -88,18 +88,7 @@ export function AdminShell({ currentPath, title, subtitle, children, onLogout })
   const [search, setSearch] = useState("");
   const [profileOpen, setProfileOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
-  const [theme, setTheme] = useState(() => typeof window !== "undefined" && window.localStorage.getItem("techalfa-theme") === "dark" ? "dark" : "light");
   const navigate = useNavigate();
-
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    document.documentElement.style.colorScheme = theme;
-    try {
-      window.localStorage.setItem("techalfa-theme", theme);
-    } catch {
-      // Theme persistence is optional.
-    }
-  }, [theme]);
 
   function runGlobalSearch(event) {
     event.preventDefault();
@@ -138,7 +127,6 @@ export function AdminShell({ currentPath, title, subtitle, children, onLogout })
               <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search workspace" aria-label="Search admin workspace" />
             </form>
             <div className="admin-meta">
-              <button type="button" className="admin-theme-toggle" aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`} onClick={() => setTheme((current) => current === "dark" ? "light" : "dark")}>{theme === "dark" ? "Light" : "Dark"}</button>
               <div className="admin-popover-wrap">
                 <button type="button" className="admin-notification-button" aria-label="Notifications" aria-expanded={notificationsOpen} onClick={() => setNotificationsOpen((open) => !open)}>●</button>
                 {notificationsOpen && <div className="admin-popover"><strong>Notifications</strong><p>No unread notifications.</p></div>}

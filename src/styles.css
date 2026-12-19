@@ -214,8 +214,64 @@
 .back-navigation-button{ display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; border: 0; background: transparent; color: var(--teal-dark); font-size: .86rem; font-weight: 700; cursor: pointer; }
 .back-navigation-button:hover{ color: var(--teal); }
 .back-navigation-button span{ font-size: 1.15rem; line-height: 1; }
-.event-image-poster img{ object-fit: contain; }
+.event-image img,
+.event-image-poster img{ width: 100%; height: 100%; object-fit: contain; background: #f7fafb; }
+.event-card:hover .event-image img{ transform: none; }
+.event-image-poster{ background: #f7fafb; }
 .technical-learning-card h3{ font-family: "Trebuchet MS", var(--heading), sans-serif; font-weight: 700; letter-spacing: -.025em; }
+
+.team-linkedin-icon{
+  display: grid;
+  width: 38px;
+  height: 38px;
+  margin-top: 14px;
+  place-items: center;
+  border: 1px solid #d6e4e7;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--teal-dark);
+  transition: background .18s ease, border-color .18s ease, color .18s ease, transform .18s ease;
+}
+.team-linkedin-icon:hover{
+  border-color: var(--teal);
+  background: var(--teal);
+  color: #fff;
+  transform: translateY(-2px);
+}
+.team-linkedin-icon .i{ width: 18px; height: 18px; }
+.footer-legal-links{
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  color: var(--muted);
+  font-size: .74rem;
+}
+.footer-legal-links a:hover{ color: var(--teal); }
+.legal-page{
+  max-width: 860px;
+}
+.legal-page h2{
+  margin: 32px 0 10px;
+  font-size: clamp(1.35rem, 2.5vw, 1.75rem);
+}
+.legal-page p{
+  margin-bottom: 14px;
+}
+.legal-page a{
+  color: var(--teal-dark);
+  font-weight: 700;
+}
+
+:root{ color-scheme: light; }
+
+@media (max-width: 760px){
+  .footer-legal-links{
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 7px;
+  }
+}
 
 :root[data-theme="dark"]{
   color-scheme: dark;

@@ -14,14 +14,17 @@ export default function Team() {
       : ""
   ));
   const { data: publicMembers, error } = usePublicCollection("teamMembers", []);
-  const publicMembersByName = new Map(publicMembers.map((member) => [member.name?.trim().toLowerCase(), member]));
+  const visiblePublicMembers = publicMembers.filter(
+    (member) => !/gonarkar/i.test(member.name?.trim() || ""),
+  );
+  const publicMembersByName = new Map(visiblePublicMembers.map((member) => [member.name?.trim().toLowerCase(), member]));
   const builtInNames = new Set(teamMembers.map((member) => member.name.trim().toLowerCase()));
   const members = [
     ...teamMembers.map((member) => ({
       ...member,
       ...publicMembersByName.get(member.name.trim().toLowerCase()),
     })),
-    ...publicMembers.filter((member) => !builtInNames.has(member.name?.trim().toLowerCase())),
+    ...visiblePublicMembers.filter((member) => !builtInNames.has(member.name?.trim().toLowerCase())),
   ].filter((member) => member.published !== false);
 
   useEffect(() => {
@@ -68,7 +71,18 @@ export default function Team() {
                 <div className="team-profile-content">
                   <span className="tag">{leader.role || leader.position}</span>
                   <h3>{leader.name}</h3>
-                  {leader.socialLink && <a className="text-link" href={leader.socialLink} target="_blank" rel="noopener noreferrer">Connect with {leader.name}</a>}
+                  {(leader.linkedinUrl || leader.socialLink) && (
+                    <a
+                      className="team-linkedin-icon"
+                      href={leader.linkedinUrl || leader.socialLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Visit ${leader.name}'s LinkedIn profile`}
+                      title={`LinkedIn: ${leader.name}`}
+                    >
+                      <Icon name="linkedin" />
+                    </a>
+                  )}
                 </div>
               </Reveal>
             ))}

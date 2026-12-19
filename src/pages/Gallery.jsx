@@ -10,7 +10,14 @@ const galleryEvents = events.map((event) => ({
     ? [{ src: event.image, alt: `${event.title} event photo` }]
     : []),
 }));
-const builtInGalleryItems = galleryEvents.flatMap((event) =>
+const galleryEventOrder = ["technova-26", "cyber-hunt", "rising-india-hackathon", "techalfa-1-0"];
+const orderedBuiltInGalleryEvents = [
+  ...galleryEventOrder
+    .map((eventId) => galleryEvents.find((event) => event.id === eventId))
+    .filter((event) => event && event.photos.length > 0),
+  ...galleryEvents.filter((event) => !galleryEventOrder.includes(event.id) && event.photos.length > 0),
+];
+const builtInGalleryItems = orderedBuiltInGalleryEvents.flatMap((event) =>
   event.photos.map((photo) => ({
     ...photo,
     eventId: event.id,
@@ -22,6 +29,7 @@ const builtInGalleryItems = galleryEvents.flatMap((event) =>
 
 export default function Gallery() {
   const { data: uploadedImages, error } = usePublicCollection("galleryImages", []);
+  const orderedGalleryEvents = orderedBuiltInGalleryEvents;
   const galleryItems = useMemo(() => [
     ...builtInGalleryItems,
     ...uploadedImages.map((item) => ({
@@ -67,7 +75,7 @@ export default function Gallery() {
       </section>
       <section className="wrap section gallery-event-list">
         {error && <p className="form-message error" role="status">New gallery photos could not be loaded. Existing gallery photos are still available.</p>}
-        {galleryEvents.map((event) => (
+        {orderedGalleryEvents.map((event) => (
           <section className="gallery-event-section" aria-labelledby={`gallery-${event.id}`} key={event.id}>
             <div className="gallery-event-heading">
               <div>

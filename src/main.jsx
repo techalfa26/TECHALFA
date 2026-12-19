@@ -1,14 +1,14 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
-import "./admin.css";
 
 try {
-  const theme = window.localStorage.getItem("techalfa-theme") === "dark" ? "dark" : "light";
-  document.documentElement.dataset.theme = theme;
-  document.documentElement.style.colorScheme = theme;
+  window.localStorage.removeItem("techalfa-theme");
+  document.documentElement.dataset.theme = "light";
+  document.documentElement.style.colorScheme = "light";
 } catch {
   document.documentElement.dataset.theme = "light";
+  document.documentElement.style.colorScheme = "light";
 }
 
 createRoot(document.getElementById("root")).render(

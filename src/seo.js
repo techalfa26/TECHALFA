@@ -51,6 +51,18 @@ export const SEO_PAGES = [
     breadcrumbLabel: "Join the community",
   },
   {
+    path: "/privacy-policy",
+    title: "Privacy Policy | TechAlfa India",
+    description: "Read the TechAlfa India privacy policy covering website forms, data use, Firebase storage, sharing and privacy requests.",
+    breadcrumbLabel: "Privacy Policy",
+  },
+  {
+    path: "/terms-and-conditions",
+    title: "Terms and Conditions | TechAlfa India",
+    description: "Read the TechAlfa India website and community terms covering participation, events, user responsibilities and intellectual property.",
+    breadcrumbLabel: "Terms and Conditions",
+  },
+  {
     path: "/events/techalfa-2-0",
     title: "TECHALFA 2.0 | TechAlfa India",
     description: "Learn about TECHALFA 2.0, TechAlfa India's upcoming technology and innovation event for students, developers and technology enthusiasts.",

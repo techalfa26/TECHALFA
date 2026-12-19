@@ -3,9 +3,14 @@ import Icon from "./Icon";
 
 export default function EventCard({ event }) {
   const posterEvent = ["rising-india-hackathon", "cyber-hunt"].includes(event.id);
+  const techAlfaTwo = event.id === "techalfa-2-0";
+  const CardLink = techAlfaTwo ? "a" : Link;
+  const cardLinkProps = techAlfaTwo
+    ? { href: "https://techalfa20.vercel.app/", target: "_blank", rel: "noopener noreferrer" }
+    : { to: `/events/${event.id}` };
   return (
     <article className="event-card">
-      <Link className="event-card-link" to={`/events/${event.id}`} aria-label={`View details for ${event.title}`}>
+      <CardLink className="event-card-link" {...cardLinkProps} aria-label={techAlfaTwo ? `Open ${event.title} website in a new tab` : `View details for ${event.title}`}>
         {event.image
           ? <div className={`event-image${event.id === "techalfa-2-0" || posterEvent ? " event-image-poster" : ""}`}><img src={event.image} alt={event.imagePlaceholder ? "Illustrative artwork; official event photography is not available yet" : `${event.title} event poster`} loading="lazy" />{event.imagePlaceholder && <span className="event-placeholder-label">Illustrative placeholder</span>}</div>
           : <div className="event-image event-image-placeholder" aria-hidden="true"><Icon name="calendar" /></div>}
@@ -23,11 +28,13 @@ export default function EventCard({ event }) {
             </div>
           )}
         </div>
-      </Link>
+      </CardLink>
       <div className="event-card-footer">
         {event.badge && <span>{event.badge}</span>}
         <div className="event-card-actions">
-          <Link className="text-link" to={`/events/${event.id}`}>View Details <Icon name="arrow" /></Link>
+          {techAlfaTwo
+            ? <a className="text-link" href="https://techalfa20.vercel.app/" target="_blank" rel="noopener noreferrer">Visit Website <Icon name="arrow" /></a>
+            : <Link className="text-link" to={`/events/${event.id}`}>View Details <Icon name="arrow" /></Link>}
           {event.status !== "past" && event.details?.registrationUrl && <a className="btn primary event-card-register" href={event.details.registrationUrl} target="_blank" rel="noopener noreferrer">Register Now <Icon name="arrow" /></a>}
         </div>
       </div>

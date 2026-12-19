@@ -10,7 +10,7 @@ import wideSoftechLogo from "../New folder/Wide Softech.png";
 import nitLogo from "../New folder/NIT CLG.jpeg";
 import codeForSimplesLogo from "../New folder/CFS.png";
 import raginiImage from "../New folder/Ragini Mam.jpeg";
-import rajeevImage from "../New folder/Rajeev Tiwari.png";
+import rajeevImage from "../New folder/Rajeev Tiwari.jpeg";
 import narayaniImage from "../New folder/Narayani Wadhai.jpeg";
 import shivanshImage from "../New folder/Shivansh pandey.jpeg";
 import lekhImage from "../New folder/lekh-tembhare.png";
@@ -241,9 +241,9 @@ export const opportunities = [
 ];
 
 export const teamMembers = [
-  { position: "Founder", name: "Ragini Tiwari", image: raginiImage },
-  { position: "President", name: "Rajeev Tiwari", image: rajeevImage },
-  { position: "Vice President", name: "Mrs. Narayani Wadhai", image: narayaniImage },
-  { position: "Secretary", name: "Shivansh Pandey", image: shivanshImage },
-  { position: "Technical Team Head", name: "Lekh Tembhare", image: lekhImage },
+  { position: "Founder", name: "Ragini Tiwari", image: raginiImage, linkedinUrl: "https://www.linkedin.com/in/ragini-tiwari-076b8823b/" },
+  { position: "President", name: "Rajeev Tiwari", image: rajeevImage, linkedinUrl: "https://www.linkedin.com/in/rajeev-t-4022b5245/" },
+  { position: "Vice President", name: "Mrs. Narayani Wadhai", image: narayaniImage, linkedinUrl: "https://www.linkedin.com/in/narayani-wadhai/" },
+  { position: "Secretary", name: "Shivansh Pandey", image: shivanshImage, linkedinUrl: "https://www.linkedin.com/in/shivanshpandey25/" },
+  { position: "Technical Team Head", name: "Lekh Tembhare", image: lekhImage, linkedinUrl: "https://www.linkedin.com/in/lekh-tembhare/" },
 ];

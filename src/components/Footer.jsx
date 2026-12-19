@@ -55,7 +55,10 @@ export default function Footer() {
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} TechAlfa India</span>
-          <span>TechAlfa India · Learn, build, and grow together</span>
+          <span className="footer-legal-links">
+            <Link to="/privacy-policy">Privacy Policy</Link>
+            <Link to="/terms-and-conditions">Terms and Conditions</Link>
+          </span>
         </div>
       </div>
     </footer>
