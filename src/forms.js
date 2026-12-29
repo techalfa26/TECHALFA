@@ -5,16 +5,29 @@ export async function submitForm(formName, fields, honeypot) {
     throw new Error("This submission could not be accepted. Please reload the page and try again.");
   }
 
-  const response = await fetch(FORM_SUBMIT_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({
-      ...fields,
-      _subject: `TechAlfa ${formName}`,
-      _honey: honeypot,
-      _template: "table",
-    }),
-  });
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  let response;
+  try {
+    response = await fetch(FORM_SUBMIT_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        ...fields,
+        _subject: `TechAlfa ${formName}`,
+        _honey: honeypot,
+        _template: "table",
+      }),
+      signal: controller.signal,
+    });
+  } catch (error) {
+    if (error?.name === "AbortError") {
+      throw new Error("The email service did not respond in time. Please try again.");
+    }
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
 
   let result;
   try {

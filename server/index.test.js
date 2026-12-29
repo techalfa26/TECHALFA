@@ -116,7 +116,7 @@ test("creates admin sessions for allowlisted accounts and verified custom-claim 
     unverifiedOther: { admin: false, email_verified: false, email: "other@example.com" },
   };
   const authServer = createAppServer({
-    env: { FIREBASE_PROJECT_ID: "techalfa-test" },
+    env: {},
     verifyFirebaseToken: async (token) => tokens[token],
   });
   await new Promise((resolve) => authServer.listen(0, "127.0.0.1", resolve));

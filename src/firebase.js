@@ -16,33 +16,17 @@ import { hasAdminAccess } from "./adminAuthorization";
 import { dispatchAdminFeedback, getAdminErrorMessage, runAdminOperation } from "./adminFeedback";
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY ?? "",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN ?? "",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID ?? "",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET ?? "",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID ?? "",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID ?? "",
+  apiKey: "AIzaSyBGdk2-um2agAc4rry_ggT-YhSHpl1bsow",
+  authDomain: "techalfa-33d2c.firebaseapp.com",
+  projectId: "techalfa-33d2c",
+  storageBucket: "techalfa-33d2c.firebasestorage.app",
+  messagingSenderId: "11847881880",
+  appId: "1:11847881880:web:6f0bb0300110a44e8b6ced",
 };
 
-const requiredFirebaseConfig = [
-  ["VITE_FIREBASE_API_KEY", firebaseConfig.apiKey],
-  ["VITE_FIREBASE_AUTH_DOMAIN", firebaseConfig.authDomain],
-  ["VITE_FIREBASE_PROJECT_ID", firebaseConfig.projectId],
-  ["VITE_FIREBASE_STORAGE_BUCKET", firebaseConfig.storageBucket],
-  ["VITE_FIREBASE_MESSAGING_SENDER_ID", firebaseConfig.messagingSenderId],
-  ["VITE_FIREBASE_APP_ID", firebaseConfig.appId],
-];
-const missingFirebaseConfig = requiredFirebaseConfig
-  .filter(([, value]) => !value.trim() || value.trim().toLowerCase().startsWith("replace-with-"))
-  .map(([name]) => name);
-
-export const firebaseConfigurationError = missingFirebaseConfig.length
-  ? `Firebase web configuration is incomplete. Set ${missingFirebaseConfig.join(", ")} in the project-root .env.local file for development or in the deployment environment before building. Vite embeds these values at build time; restart the dev server or rebuild after changing them.`
-  : "";
-
-export const firebaseEnabled = Boolean(
-  missingFirebaseConfig.length === 0,
-);
+export const firebaseConfigurationError = "";
+export const firebaseEnabled = true;
+export const firebaseStorageBucket = firebaseConfig.storageBucket;
 
 export const firebaseApp = firebaseEnabled
   ? (getApps().find((app) => app.name === "[DEFAULT]") ?? initializeApp(firebaseConfig))
@@ -236,6 +220,11 @@ export function watchCollection(collectionName, onData, onError) {
       return (rightDate instanceof Date ? rightDate.getTime() : 0) - (leftDate instanceof Date ? leftDate.getTime() : 0);
     }));
   }, (error) => {
+    console.error("Firestore collection listener failed.", {
+      collectionName,
+      code: error?.code ?? "unknown",
+      message: error?.message ?? String(error),
+    });
     dispatchAdminFeedback({ phase: "result", message: getAdminErrorMessage(error), type: "error" });
     onError(error);
   });

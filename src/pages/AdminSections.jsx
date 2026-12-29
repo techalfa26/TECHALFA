@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AdminShell } from "./Admin";
 import { logoutAdminSession } from "./adminSession";
-import { auth, deleteDocument, deleteStorageFile, firebaseEnabled, readCollection, saveDocument, saveDocumentById, updateDocumentStatus, uploadImage } from "../firebase";
+import { auth, deleteDocument, deleteStorageFile, firebaseEnabled, firebaseStorageBucket, readCollection, saveDocument, saveDocumentById, updateDocumentStatus, uploadImage } from "../firebase";
 import { teamMembers as builtInTeamMembers } from "../data";
 import { compressImageToDataUrl } from "../imageCompression";
 import useAdminToast from "../useAdminToast";
@@ -485,7 +485,7 @@ export function AdminSettings() {
           <li><span>Firebase app</span><strong>{firebaseEnabled ? "Configured" : "Not configured"}</strong></li>
           <li><span>Authentication</span><strong>{authStatus}</strong></li>
           <li><span>Content database</span><strong>{firebaseEnabled ? "Firestore connection available" : "Not configured"}</strong></li>
-          <li><span>Image storage</span><strong>{import.meta.env.VITE_FIREBASE_STORAGE_BUCKET ? "Bucket configured" : "Bucket not configured"}</strong></li>
+          <li><span>Image storage</span><strong>{firebaseStorageBucket ? "Bucket configured" : "Bucket not configured"}</strong></li>
         </ul>
         {!firebaseEnabled && <p className="form-message error">Add the required VITE_FIREBASE_* settings to the deployment environment to enable admin operations.</p>}
       </div>
